@@ -27,6 +27,13 @@ Full-quality MP4s: <a href="https://github.com/murathany7/reel-studio/releases/l
 
 ---
 
+**Fastest start:** paste this into Claude Code, Codex or Copilot, in an empty folder:
+
+```text
+Set up Reel Studio (https://github.com/murathany7/reel-studio) in this folder with `npx reel-studio init`,
+then read AGENTS.md and add my product as a brand: <your product URL>.
+```
+
 ## How it works
 
 <p align="center"><img src="docs/media/pipeline.svg" width="860" alt="Brief → Storyboard → You approve → HTML on one clock → Frame QA → MP4"></p>
@@ -165,6 +172,41 @@ AGENTS.md      instructions for every agent (CLAUDE.md imports it)
 .agents/skills setup · make-video · new-brand · pick-engine · scene-3d · character-2d · capture-site · review-desk (optional)
                (.claude/skills links here, for Claude Code)
 ```
+
+## For AI agents
+
+If you are a coding agent reading this to use or install Reel Studio:
+
+1. **Install.** In the user's folder run `npx reel-studio init` (needs Node 18+, Google Chrome, ffmpeg). It copies
+   `core/`, `engines/`, `looks/`, `scripts/`, templates, `AGENTS.md` and the skills into `.agents/skills/`
+   (`.claude/skills/` links there), runs `npm install` in `core/` and checks the tools.
+2. **Read `AGENTS.md` first.** It routes every task to a skill and lists the golden rules.
+3. **Pick the skill** from `.agents/skills/<name>/SKILL.md`:
+
+   | The user asks | Skill |
+   |---|---|
+   | "Set up Reel Studio", renderer missing | `setup` |
+   | "Add my product / brand" | `new-brand` |
+   | "Make a reel / ad / post / video for &lt;brand&gt;" | `make-video` |
+   | "Which engine for this?" | `pick-engine` |
+   | 3D shot, product model | `scene-3d` |
+   | Cartoon character, mascot, lip sync | `character-2d` |
+   | Record the brand's live website | `capture-site` |
+   | "Open the desk", desk notes (optional) | `review-desk` |
+
+4. **Follow the rules.** Brief → storyboard → **wait for the user's approval in chat** → build → frame-by-frame QA →
+   deliver. Never invent product facts; every claim traces to a source in `brands/<slug>/README.md`. Every frame is a
+   pure function of `t`.
+5. **Commands** (full list in [`core/README.md`](core/README.md)):
+
+   ```bash
+   node core/render.mjs still  <composition.html> <out.png> --t 2.4 --safe   # check one frame
+   node core/render.mjs video  <composition.html> <out.mp4> --audio <mix.wav> # render
+   node core/render.mjs text-qa <composition.html> <qa_dir>                  # text size, contrast, safe zones
+   scripts/qa-video.sh <video.mp4> <qa_dir>                                  # specs, loudness, jumps, flashes
+   ```
+
+A plain-text summary for LLMs is in [`llms.txt`](llms.txt).
 
 ## Contributing
 
