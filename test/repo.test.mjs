@@ -33,10 +33,12 @@ test("JSON files are valid", () => {
   for (const f of ofType(/\.json$/)) assert.doesNotThrow(() => json(f), f);
 });
 
-test("versions match in package.json, plugin.json and pyproject.toml", () => {
+const PLUGINS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".github/plugin/plugin.json"];
+
+test("versions match in package.json, the plugin manifests and pyproject.toml", () => {
   const v = json("package.json").version;
   assert.match(v, /^\d+\.\d+\.\d+$/);
-  assert.equal(json(".claude-plugin/plugin.json").version, v, "plugin.json");
+  for (const f of PLUGINS) assert.equal(json(f).version, v, f);
   const py = readFileSync(path.join(ROOT, "python/pyproject.toml"), "utf8").match(/^version = "([^"]+)"/m)[1];
   assert.equal(py, v, "python/pyproject.toml");
 });
@@ -58,7 +60,10 @@ test("every skill has name and description frontmatter matching its folder", () 
 test("one set of skills and instructions for every agent", () => {
   // Codex and Copilot read AGENTS.md and .agents/skills; Claude Code reads CLAUDE.md (which imports AGENTS.md)
   // and .claude/skills (a link to the same folder). Nothing is kept twice.
-  assert.equal(json(".claude-plugin/plugin.json").skills, "./.agents/skills/");
+  for (const f of PLUGINS) {
+    assert.equal(json(f).name, "reel-studio", f);
+    assert.equal(json(f).skills, "./.agents/skills/", f);
+  }
   assert.equal(readlinkSync(path.join(ROOT, ".claude/skills")), "../.agents/skills");
   for (const f of ["CLAUDE.md", "templates/project/CLAUDE.md"]) {
     assert.match(readFileSync(path.join(ROOT, f), "utf8"), /^@AGENTS\.md$/m, `${f} imports AGENTS.md`);
@@ -73,6 +78,17 @@ test("marketplace lists the plugin from the repo root", () => {
   const p = m.plugins.find((x) => x.name === json(".claude-plugin/plugin.json").name);
   assert.ok(p, "plugin missing from marketplace.json");
   assert.equal(p.source, "./");
+});
+
+test("Codex and Copilot marketplaces list the plugin from the repo root", () => {
+  const codex = json(".agents/plugins/marketplace.json").plugins.find((x) => x.name === "reel-studio");
+  assert.ok(codex, "plugin missing from .agents/plugins/marketplace.json");
+  // Codex skips a local source at the marketplace root, so it clones the repo instead (tested with codex-cli 0.133)
+  assert.deepEqual(codex.source, { source: "url", url: "https://github.com/murathany7/reel-studio.git" });
+  assert.ok(codex.policy?.installation && codex.policy?.authentication && codex.category, "Codex needs policy and category");
+  const copilot = json(".github/plugin/marketplace.json");
+  assert.ok(copilot.owner?.name, "Copilot needs owner.name");
+  assert.equal(copilot.plugins.find((x) => x.name === "reel-studio")?.source, "./");
 });
 
 test("Homebrew formula installs this package's npm tarball", () => {

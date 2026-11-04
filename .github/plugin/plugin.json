@@ -1,0 +1,12 @@
+{
+  "name": "reel-studio",
+  "version": "0.2.5",
+  "description": "Agency-quality reels, ads and posts made by GitHub Copilot, for any brand. Free; no per-video fees. Brief → storyboard → approval → HTML on one clock → frame-by-frame QA → MP4.",
+  "author": { "name": "Murathan Yıldırım", "url": "https://github.com/murathany7" },
+  "homepage": "https://github.com/murathany7/reel-studio",
+  "repository": "https://github.com/murathany7/reel-studio",
+  "license": "MIT",
+  "category": "media",
+  "keywords": ["video", "reels", "marketing", "copilot", "agent-skills", "motion-graphics", "threejs", "ffmpeg"],
+  "skills": "./.agents/skills/"
+}

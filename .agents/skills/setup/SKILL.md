@@ -9,9 +9,10 @@ Compositions load `/core/...`, `/engines/...` and `/brands/...` from the project
 project, not only in the plugin. This copies it in once.
 
 1. Kit root: `${CLAUDE_PLUGIN_ROOT}` (set only when this runs from the Claude Code plugin). If that text is shown
-   literally (not a path), or you are Codex, Copilot or another agent, the kit is already in this project (a clone of
-   the repo, or `npx reel-studio init`). Skip to step 3; to update the kit there, run
-   `npx reel-studio@latest init --update`.
+   literally (not a path), or you are Codex, Copilot or another agent: when `core/render.mjs` is already in this
+   project (a clone of the repo, or an earlier `init`), skip to step 3; otherwise (for example right after
+   installing the Codex or Copilot plugin) run `npx reel-studio@latest init` here, which copies the same kit and
+   does what step 2 describes, then go to step 3. To update the kit later, run `npx reel-studio@latest init --update`.
 2. Run, from the project root:
    ```bash
    bash "${CLAUDE_PLUGIN_ROOT}/scripts/init-project.sh" "${CLAUDE_PLUGIN_ROOT}" .

@@ -4,6 +4,16 @@ The memory of this repo. Read it first, update it last.
 
 ## Now
 
+- 2026-11-04: **Codex and Copilot plugins**, next to the Claude Code one, all from this repo and the same
+  `.agents/skills/`. Codex: `.codex-plugin/plugin.json` + marketplace `.agents/plugins/marketplace.json`
+  (`codex plugin marketplace add murathany7/reel-studio`, `codex plugin add reel-studio@reel-studio`). Codex skips a
+  local source at the marketplace root, and drops symlinks when it copies a plugin, so the entry clones the repo by
+  URL. Tested with codex-cli 0.133 in a throwaway `CODEX_HOME`: the repo's marketplace lists the plugin, and an
+  install from a local git copy cached the manifest and all skills; the real URL install only works once this is on
+  `main`. Copilot CLI: `.github/plugin/plugin.json` + `marketplace.json` (`copilot plugin install
+  murathany7/reel-studio`), built from GitHub's CLI plugin reference; not tested (no `copilot` CLI here). `bump.sh`
+  and `test/repo.test.mjs` cover all three manifests. `setup` runs `npx reel-studio@latest init` when a Codex or
+  Copilot plugin user has no kit in the project yet. Codex's own directory (OpenAI-curated) needs a submission.
 - 2026-11-04: **the desk opens from the chat**, for people who aren't technical. `init-project.sh` adds a `desk`
   entry to the project's `.claude/launch.json` (merged into an existing one, never duplicated); `review-desk` opens
   it with `preview_start` in the Claude desktop app's browser pane (elsewhere it starts the server and gives the link)

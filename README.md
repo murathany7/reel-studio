@@ -94,9 +94,22 @@ Then, in the folder where your videos should live, ask:
 It copies the renderer into the folder, installs it and checks Chrome and ffmpeg. You need
 **Node 18+, Google Chrome and ffmpeg** (`brew install ffmpeg`). Blender is optional, for 3D plates.
 
-**Codex or GitHub Copilot**: run `npx reel-studio init` (below) in your folder. It adds `AGENTS.md` and the skills in
-`.agents/skills/`, which Codex and Copilot (agent mode in VS Code, the Copilot CLI and the cloud agent) read on their
-own. Then ask the same things as in Claude Code.
+**In Codex** (CLI or the ChatGPT desktop app), as a plugin:
+
+```bash
+codex plugin marketplace add murathany7/reel-studio
+codex plugin add reel-studio@reel-studio
+```
+
+**In the GitHub Copilot CLI**, as a plugin:
+
+```bash
+copilot plugin install murathany7/reel-studio
+```
+
+Then ask *"Set up Reel Studio here"*, as in Claude Code. Without a plugin, `npx reel-studio init` (below) works for
+both: it adds `AGENTS.md` and the skills in `.agents/skills/`, which Codex and Copilot (agent mode in VS Code, the
+Copilot CLI and the cloud agent) read on their own.
 
 **Or with npm**, in any folder (no plugin needed; the skills go into `.agents/skills/`, linked from `.claude/skills/`):
 

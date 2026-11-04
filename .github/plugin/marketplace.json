@@ -1,0 +1,14 @@
+{
+  "name": "reel-studio",
+  "owner": { "name": "Murathan Yıldırım" },
+  "metadata": { "description": "Reel Studio: marketing videos made with code, run by GitHub Copilot." },
+  "plugins": [
+    {
+      "name": "reel-studio",
+      "source": "./",
+      "description": "Agency-quality reels, ads and posts made by GitHub Copilot. Free; no per-video fees.",
+      "category": "media",
+      "tags": ["video", "marketing", "reels", "ads", "motion-graphics", "threejs"]
+    }
+  ]
+}

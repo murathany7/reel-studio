@@ -1,0 +1,19 @@
+{
+  "name": "reel-studio",
+  "version": "0.2.5",
+  "description": "Agency-quality reels, ads and posts made by Codex, for any brand. Free; no per-video fees. Brief → storyboard → approval → HTML on one clock → frame-by-frame QA → MP4.",
+  "author": { "name": "Murathan Yıldırım", "url": "https://github.com/murathany7" },
+  "homepage": "https://github.com/murathany7/reel-studio",
+  "repository": "https://github.com/murathany7/reel-studio",
+  "license": "MIT",
+  "keywords": ["video", "reels", "marketing", "codex", "agent-skills", "motion-graphics", "threejs", "ffmpeg"],
+  "skills": "./.agents/skills/",
+  "interface": {
+    "displayName": "Reel Studio",
+    "shortDescription": "Marketing videos, reels and ads made with code",
+    "developerName": "Murathan Yıldırım",
+    "category": "Media",
+    "websiteURL": "https://github.com/murathany7/reel-studio",
+    "defaultPrompt": "Set up Reel Studio here"
+  }
+}
