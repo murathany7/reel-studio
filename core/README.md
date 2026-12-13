@@ -9,6 +9,14 @@ Rhubarb Lip Sync (optional) for characters that speak.
 ## Commands (from the repo root)
 
 ```bash
+# Lint before rendering (no Chrome): hidden clocks, unseeded randomness, CSS animations/transitions, autoplay,
+# assets from the network, a missing Studio.setup / runtime / #stage. A folder lints every composition in it.
+# Exits 1 on an error; --json for agents; `// lint-ignore <why>` on a line silences it. Also: npx reel-studio lint
+node scripts/lint.mjs <composition.html | folder> [--json]
+
+# Which tools are installed (Node, Chrome, ffmpeg, renderer; Blender, whisper-cpp, Rhubarb, Kokoro optional)
+bash scripts/doctor.sh            # npx reel-studio doctor
+
 # Video (size, fps, duration from Studio.setup), optional mixed audio track
 node core/render.mjs video  productions/<brand>/<ID>/composition/index.html productions/<brand>/<ID>/export/<ID>.mp4 --audio <mix.wav>
 
@@ -33,6 +41,9 @@ node core/render.mjs still  <composition.html> <out.png> --t 2.4 [--safe]
 node core/render.mjs stills <composition.html> <out_dir> --every 0.5
 node core/render.mjs stills <composition.html> <out_dir> --at 0,0.4,1.2,3.0 --safe
 
+# Free AI voiceover (Kokoro, local): script.json lines with start times → vo.wav + vo.json (word times for captions)
+python3 scripts/voice.py <audio/script.json> <audio/vo>
+
 # Audio: VO + music (auto-ducked) + SFX → one track at -14 LUFS
 python3 scripts/mix_audio.py <audio/cues.json> <audio/mix.wav>
 
@@ -49,6 +60,11 @@ scripts/qa-video.sh <video.mp4> <qa_dir> [1080x1920] [30]
 # Text QA on the composition: hook by 3 s, size, contrast against what is behind each glyph, text under the Reels UI
 # → <qa_dir>/text.md, text.json, flagged/text_*.jpg. Exits 1 on a ❌. data-qa-skip opts decoration out
 node core/render.mjs text-qa <composition.html> <qa_dir> [--every 0.25] [--format 4x5]
+
+# Layout QA on the composition: text cut off or overlapping (or over the logo), words split across lines, things
+# outside .safe, broken images → <qa_dir>/layout.md, layout.json, flagged/layout_*.jpg. Exits 1 on a ❌.
+# data-qa-lines="2" allows a wrap; data-qa-ignore="overlap safe" opts an element out of those checks
+node core/render.mjs layout-qa <composition.html> <qa_dir> [--every 0.25 | --at 1,2.5] [--strict] [--format 4x5]
 ```
 
 Preview live: serve the repo root (`python3 -m http.server 8080`) and open the composition.
