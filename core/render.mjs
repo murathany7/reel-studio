@@ -415,7 +415,10 @@ async function renderOne(ses, format, output) {
           // retro-film to 62 Mbit/s (100 MB for 5 s). Instagram re-encodes to ~3.5 Mbit/s anyway; upload guides say 8–12.
           "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "16",
           "-maxrate", process.env.REEL_MAXRATE || "12M", "-bufsize", process.env.REEL_BUFSIZE || "24M",
-          "-x264-params", "aq-mode=3:aq-strength=0.9:deblock=-1,-1", "-g", String(meta.fps * 2),
+          // sliced-threads + a fixed thread count: x264's default frame threads made the bitstream depend on how fast
+          // frames arrived (ffmpeg 9 on macOS: --workers 4 ≠ --workers 1 with identical frames), and auto threads
+          // follow the core count. Four slices encode the same everywhere, as fast, ~2% larger.
+          "-x264-params", "aq-mode=3:aq-strength=0.9:deblock=-1,-1:sliced-threads=1:threads=4", "-g", String(meta.fps * 2),
           "-pix_fmt", "yuv420p", "-r", String(meta.fps), "-fps_mode", "cfr",
           "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
           ...(opts.audio ? ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-af", "apad", "-shortest"] : []),

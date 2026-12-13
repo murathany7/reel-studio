@@ -16,6 +16,9 @@ can change how a command behaves.
   missing.
 - **`render.mjs layout-qa`**: flags text that is cut off, overlapping or outside its box, words split across
   lines, things outside `.safe`, and broken images (contributed by huseyinkesmez, #15).
+- **Encodes are deterministic on every machine**: x264 now uses 4 fixed slices instead of frame threads. With
+  ffmpeg 9 on macOS, frame threads made `--workers 4` and `--workers 1` give different MP4s from identical frames.
+  Files are about 2% larger.
 - Renderer dependencies updated: playwright-core, pixi.js, Rive (#16, #17).
 - `CHANGELOG.md` and `CODE_OF_CONDUCT.md`.
 
