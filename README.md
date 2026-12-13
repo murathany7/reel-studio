@@ -131,6 +131,10 @@ docker run --rm -it -v "$PWD":/work ghcr.io/murathany7/reel-studio reel-studio i
 docker run --rm -v "$PWD":/work ghcr.io/murathany7/reel-studio node core/render.mjs video <page>.html out.mp4
 ```
 
+Two more commands, for you or your agent: `npx reel-studio doctor` checks the tools (Node, Chrome, ffmpeg and the
+optional ones) and `npx reel-studio lint <composition.html | folder>` catches what makes a render flicker or differ
+between runs (a hidden clock, unseeded randomness, a CSS animation) before you spend a render on it.
+
 **Or clone it** and work inside the repo:
 
 ```bash
@@ -171,6 +175,7 @@ AGENTS.md      instructions for every agent (CLAUDE.md imports it)
 
 Open source and early. New engine adapters, skill fixes and QA checks are all welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md). `npm test` re-renders the demo twice and checks every frame matches.
+What changed in each release: [CHANGELOG.md](CHANGELOG.md). Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 **Made something?** [Show your reel](https://github.com/murathany7/reel-studio/issues/new?template=show-your-reel.yml):
 good examples get featured here. Questions go to [Discussions](https://github.com/murathany7/reel-studio/discussions).

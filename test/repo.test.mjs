@@ -41,6 +41,12 @@ test("versions match in package.json, plugin.json and pyproject.toml", () => {
   assert.equal(py, v, "python/pyproject.toml");
 });
 
+test("CHANGELOG.md has a section for this version (the GitHub Release notes start with it)", () => {
+  const v = json("package.json").version;
+  assert.match(readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8"), new RegExp(`^## ${v.replaceAll(".", "\\.")} \\(\\d{4}-\\d{2}-\\d{2}\\)$`, "m"),
+    `add a "## ${v} (YYYY-MM-DD)" section to CHANGELOG.md`);
+});
+
 test("every skill has name and description frontmatter matching its folder", () => {
   const dir = path.join(ROOT, json(".claude-plugin/plugin.json").skills);
   const skills = readdirSync(dir);

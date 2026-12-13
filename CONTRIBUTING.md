@@ -15,6 +15,7 @@ git clone https://github.com/murathany7/reel-studio && cd reel-studio
 npm ci --prefix core
 npm test              # syntax, manifests, npm package, init, render determinism, video QA (~30 s)
 npm run test:python   # the PyPI package
+npx reel-studio doctor  # which tools you have (node bin/reel-studio.mjs doctor inside the repo)
 ```
 
 You need Node 18+, Google Chrome and ffmpeg. The render tests skip themselves when Chrome or ffmpeg is missing.
@@ -23,6 +24,7 @@ You need Node 18+, Google Chrome and ffmpeg. The render tests skip themselves wh
 
 1. **Every frame is a pure function of `t`.** Rendering the same frame twice must give the same pixels. No
    `Date.now()`, unseeded `Math.random()`, `requestAnimationFrame` timing or `mixer.update(delta)`. See `engines/README.md`.
+   `node scripts/lint.mjs examples looks productions` checks the obvious cases without a render (CI runs it).
 2. **The kit stays brand-neutral.** Brand facts and productions live in `brands/<slug>/` and `productions/`, and never
    ship in the npm or PyPI package.
 3. **The versions match** in `package.json`, `.claude-plugin/plugin.json` and `python/pyproject.toml`. Use `packaging/bump.sh`.
