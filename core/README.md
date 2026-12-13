@@ -9,6 +9,14 @@ Rhubarb Lip Sync (optional) for characters that speak.
 ## Commands (from the repo root)
 
 ```bash
+# Lint before rendering (no Chrome): hidden clocks, unseeded randomness, CSS animations/transitions, autoplay,
+# assets from the network, a missing Studio.setup / runtime / #stage. A folder lints every composition in it.
+# Exits 1 on an error; --json for agents; `// lint-ignore <why>` on a line silences it. Also: npx reel-studio lint
+node scripts/lint.mjs <composition.html | folder> [--json]
+
+# Which tools are installed (Node, Chrome, ffmpeg, renderer; Blender, whisper-cpp, Rhubarb, Kokoro optional)
+bash scripts/doctor.sh            # npx reel-studio doctor
+
 # Video (size, fps, duration from Studio.setup), optional mixed audio track
 node core/render.mjs video  productions/<brand>/<ID>/composition/index.html productions/<brand>/<ID>/export/<ID>.mp4 --audio <mix.wav>
 

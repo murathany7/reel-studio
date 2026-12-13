@@ -79,21 +79,4 @@ fi
 (cd "$dest/core" && npm install --no-audit --no-fund --loglevel=error)
 
 echo
-echo "Tools:"
-ok() { printf '  ✅ %s\n' "$1"; }
-no() { printf '  ❌ %s  → %s\n' "$1" "$2"; }
-command -v node >/dev/null && ok "node $(node -v)" || no node "install Node 18+"
-command -v ffmpeg >/dev/null && ok ffmpeg || no ffmpeg "brew install ffmpeg"
-chrome="${CHROME_PATH:-}"
-for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /usr/bin/google-chrome /usr/bin/google-chrome-stable /usr/bin/chromium; do
-  [ -z "$chrome" ] && [ -x "$c" ] && chrome="$c"
-done
-[ -n "$chrome" ] && ok "Chrome ($chrome)" || no "Google Chrome" "install it, or set CHROME_PATH"
-command -v python3 >/dev/null && ok python3 || no python3 "needed for audio mix and QA"
-command -v blender >/dev/null || [ -x /Applications/Blender.app/Contents/MacOS/Blender ] && ok "Blender (optional)" || echo "  ➖ Blender not found (optional, only for 3D plates)"
-command -v whisper-cli >/dev/null && ok "whisper-cpp (optional)" || echo "  ➖ whisper-cpp not found (optional, for captions and word timings: brew install whisper-cpp)"
-{ [ -n "${RHUBARB:-}" ] || command -v rhubarb >/dev/null || ls "$HOME"/.cache/rhubarb-lip-sync/*/rhubarb >/dev/null 2>&1; } \
-  && ok "Rhubarb Lip Sync (optional)" \
-  || echo "  ➖ Rhubarb Lip Sync not found (optional, for lip sync: see scripts/lipsync.sh)"
-python3 -c "import kokoro_onnx, soundfile" 2>/dev/null && ok "Kokoro voice (optional)" \
-  || echo "  ➖ Kokoro not found (optional, free AI voiceover: pip install kokoro-onnx soundfile)"
+bash "$kit/scripts/doctor.sh" "$dest" || true  # missing tools are reported, not fatal: init still copied the kit

@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Deliberately broken composition for test/lint.test.mjs: every line below breaks one lint rule. -->
+<style>.a { animation: spin 1s; } .b { transition: none; }</style>
+<div id="stage"><video src="https://example.com/a.mp4" autoplay></video></div>
+<script src="/core/lib/runtime.js"></script>
+<script src="clock.js"></script>
+<script>
+  Studio.setup({ duration: 2 });
+  const x = Math.random();
+  const y = Math.random(); // lint-ignore: checks that the ignore comment works
+  // setTimeout(() => {}) in a comment is fine
+  requestAnimationFrame(() => {});
+</script>

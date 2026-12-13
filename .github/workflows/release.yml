@@ -146,8 +146,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.check.outputs.version }}
         run: |
+          # This version's section of CHANGELOG.md (between its "## <version>" heading and the next one)
+          changes=$(awk -v v="$V" '/^## /{p = index($0, "## " v " ") == 1; next} p' CHANGELOG.md)
           gh release create "v$V" dist/*.tgz python/dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "v$V" --generate-notes --notes "$(cat <<EOF
+          $changes
+
           ## Install
 
           \`\`\`bash

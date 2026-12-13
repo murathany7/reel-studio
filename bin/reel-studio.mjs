@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // npx reel-studio init [dir] [--update]: copy the Reel Studio kit and its agent skills into a project.
 // npx reel-studio desk [--port 4100]: open the review desk of the project in this folder.
+// npx reel-studio lint <composition|folder>... [--json]: catch hidden clocks and render breakers before rendering.
+// npx reel-studio doctor: check Node, Chrome, ffmpeg and the optional tools.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -25,6 +27,18 @@ Optional, to review on a page instead of in chat:  npx reel-studio desk`);
   process.exit(r.status ?? 1);
 }
 
+if (cmd === "lint") {
+  process.exit(spawnSync(process.execPath, [path.join(KIT, "scripts/lint.mjs"), ...rest], { stdio: "inherit" }).status ?? 1);
+}
+
+if (cmd === "doctor") {
+  if (process.platform === "win32") {
+    console.error("reel-studio doctor needs bash (macOS, Linux or WSL).");
+    process.exit(1);
+  }
+  process.exit(spawnSync("bash", [path.join(KIT, "scripts/doctor.sh"), ...rest], { stdio: "inherit" }).status ?? 1);
+}
+
 if (cmd === "desk") {
   // The project's own copy, so the desk serves the project (its brands, productions and kit version)
   const server = path.resolve("desk/server.mjs");
@@ -40,6 +54,8 @@ console.log(`Reel Studio: marketing videos made with code, run by your coding ag
   npx reel-studio init [dir]           copy the kit and skills into dir (default: here) and install it
   npx reel-studio init [dir] --update  refresh core/, engines/, looks/, scripts/, desk/ and skills from this version
   npx reel-studio desk [--port 4100]   optional review page: play, pin notes, send them to your agent, approve
+  npx reel-studio lint <page|folder>   check compositions for hidden clocks, randomness and render breakers
+  npx reel-studio doctor               check Node, Chrome, ffmpeg and the optional tools
 
 Claude Code plugin instead:  /plugin marketplace add murathany7/reel-studio
 More: https://github.com/murathany7/reel-studio`);

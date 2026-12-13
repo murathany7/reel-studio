@@ -43,6 +43,19 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("npm", out)
 
+    def test_lint_needs_node(self):
+        with mock.patch("shutil.which", lambda t: None):
+            code, out = call("lint", "x.html")
+        self.assertEqual(code, 1)
+        self.assertIn("Node", out)
+
+    @unittest.skipIf(sys.platform == "win32", "posix only")
+    def test_lint_runs_the_kit_linter(self):
+        bad = ROOT / "test/fixtures/lint-bad/index.html"
+        self.assertEqual(subprocess.run([sys.executable, "-m", "reel_studio", "lint", str(bad)], capture_output=True).returncode, 1)
+        good = ROOT / "examples/reel-layer/index.html"
+        self.assertEqual(subprocess.run([sys.executable, "-m", "reel_studio", "lint", str(good)], capture_output=True).returncode, 0)
+
     @unittest.skipIf(sys.platform == "win32", "posix only")
     def test_windows_is_refused(self):
         with mock.patch.object(sys, "platform", "win32"):

@@ -62,6 +62,7 @@ of the chat unless they ask. Report outcomes, not process. Details: `make-video`
 
 ```sh
 node --check core/render.mjs engines/capture.mjs
+node scripts/lint.mjs examples looks productions
 node core/render.mjs still examples/engines-demo/index.html /tmp/a.png --t 4.6
 node core/render.mjs still examples/engines-demo/index.html /tmp/b.png --t 4.6 && md5 -q /tmp/a.png /tmp/b.png
 ```
