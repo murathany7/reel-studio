@@ -11,9 +11,10 @@
  *     });
  *   </script>
  *
- * Timelines are posed directly from t (instance.time), so any frame renders the same in any order. A state
- * machine has state, so it is stepped from 0 in fixed steps of 1/fps; seeking forward on the same grid continues
- * the same steps, seeking back starts again from 0. Either way frame n is the same whatever order frames come in.
+ * Every frame starts from a fresh artboard: since @rive-app 2.43.1 an artboard keeps something of the frames it
+ * drew, and anti-aliased edges came out one level different depending on which frames a page drew before (two
+ * workers ≠ one). Timelines are then posed from t (instance.time); a state machine is stepped from 0 in fixed steps
+ * of 1/fps (cheap: 60 s of steps adds no measurable time). So frame n is the same whatever order frames come in.
  * fit: "contain", "cover", "fill", "fitWidth", "fitHeight", "none", "scaleDown"; alignment: "center", "topCenter"…
  * Needs npm install in core/ (@rive-app/canvas-advanced).
  */
@@ -43,7 +44,7 @@ export async function riveLayer(el, src, { artboard: boardName, animation, state
   const frame = { minX: 0, minY: 0, maxX: width, maxY: height };
   const dt = 1 / fps;
 
-  let board, inst, sm, dur = 0, steps = 0;
+  let board, inst, sm, dur = 0;
   const make = () => {
     inst?.delete(); sm?.delete(); board?.delete();
     board = boardName ? file.artboardByName(boardName) : file.defaultArtboard();
@@ -59,7 +60,6 @@ export async function riveLayer(el, src, { artboard: boardName, animation, state
       inst = new r.LinearAnimationInstance(def, board);
       dur = def.duration / def.fps;  // frames / fps (the instance's own duration getter is empty)
     }
-    steps = 0;
   };
   make();
   const input = (name) => {
@@ -75,10 +75,10 @@ export async function riveLayer(el, src, { artboard: boardName, animation, state
 
   Studio.onSeek((t) => {
     const local = Math.max(0, (t - start) * speed);
+    make();  // a fresh artboard every frame (see the top of this file)
     if (sm) {
       const target = Math.round(local / dt);
-      if (target < steps) make();
-      for (; steps < target; steps++) {
+      for (let steps = 0; steps < target; steps++) {
         for (const i of inputs) if (i.at - start >= steps * dt && i.at - start < (steps + 1) * dt) setInput(i);
         sm.advance(dt);
         board.advance(dt);
