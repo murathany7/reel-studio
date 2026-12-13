@@ -1,5 +1,6 @@
 # Homebrew formula for the murathany7/homebrew-reel-studio tap. Installs the npm package with its own Node.
-# After `npm publish`, run packaging/update-formula.sh to set url and sha256, then copy this file to the tap's Formula/.
+# After `npm publish`, run packaging/update-formula.sh to set url and sha256,
+# then copy this file to the tap's Formula/.
 class ReelStudio < Formula
   desc "Agency-quality marketing reels, ads and posts made by your coding agent"
   homepage "https://github.com/murathany7/reel-studio"
