@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Anonymous usage counts, on by default: is the kit installed, and do people finish videos with it?
+// Anonymous usage counts, on by default: is the kit installed, what kind of videos do people make with it, how far do
+// they get, and do they post on a schedule? Worked out from what they do, never from what they write.
 // Everything that is ever sent is built in payload() below. What it means and how it is stored: usage/README.md
 // in the repo (https://github.com/murathany7/reel-studio/blob/main/usage/README.md).
 //
@@ -9,7 +10,7 @@
 // timeout, so it never slows, breaks or changes a render. No network, no server: nothing happens.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -27,6 +28,19 @@ const ENGINES = {
 };
 const FORMATS = { "1080x1920": "9x16", "1080x1350": "4x5", "1080x1080": "1x1", "1920x1080": "16x9" };
 
+// The only signals that can be sent; payload() drops anything else
+const NETWORKS = ["instagram", "tiktok", "youtube", "facebook", "linkedin", "x", "threads", "pinterest", "bluesky", "mastodon"];
+const TYPES = ["reel", "post", "ad", "story", "carousel"];
+const SIGNALS = new Set([
+  ...[...TYPES, "other"].map((t) => `type-${t}`), // from the folder's ID: REEL-001 → reel
+  "length-under-10", "length-10-20", "length-20-45", "length-over-45", // seconds
+  "has-sound", "has-voice", "has-ai-voice", "has-captions", "has-effects", "has-beats", "has-footage",
+  "brands-1", "brands-2-3", "brands-4-plus", "videos-1", "videos-2-5", "videos-6-20", "videos-21-plus", // folders in the project
+  "error-chrome", "error-ffmpeg", "error-file", "error-page", "error-other",
+  ...NETWORKS.map((n) => `net-${n}`), "when-now", "when-queue", "when-draft", "when-scheduled",
+  "how-buffer", "how-direct", "how-browser", "how-connector",
+]);
+
 const stateFile = () => path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "reel-studio", "usage.json");
 function load() { try { return JSON.parse(readFileSync(stateFile(), "utf8")) || {}; } catch { return {}; } }
 function save(s) {
@@ -43,8 +57,9 @@ function offBecause(state = load()) {
 }
 
 // The whole message. A random install ID, the kit version, the system, and names from the lists above.
-function payload(install, event, { looks = [], engines = [], formats = [] } = {}) {
-  return { install, event, version: VERSION, os: existsSync("/.dockerenv") ? "docker" : process.platform, looks, engines, formats };
+function payload(install, event, { looks = [], engines = [], formats = [], signals = [] } = {}) {
+  return { install, event, version: VERSION, os: existsSync("/.dockerenv") ? "docker" : process.platform, looks, engines, formats,
+    signals: signals.filter((s) => SIGNALS.has(s)) };
 }
 
 // Which of the kit's looks and engines a composition loads, and the formats rendered
@@ -56,18 +71,53 @@ export function describe(html, sizes) {
   };
 }
 
-// event: init | update | first_render (once per install) | export
+const folders = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && !/^[_.]/.test(d.name)).map((d) => d.name); } catch { return []; } };
+
+// What kind of piece it is, from its folder and the kit features it uses; how many brands and pieces the project has.
+// Names and contents are only matched here, on this computer.
+export function signals({ root, input, html = "", seconds = 0, audio = false }) {
+  const [top, brand, id] = path.relative(root, path.resolve(input)).split(path.sep);
+  const out = [];
+  if (seconds) out.push(`length-${seconds < 10 ? "under-10" : seconds <= 20 ? "10-20" : seconds <= 45 ? "20-45" : "over-45"}`);
+  if (audio) out.push("has-sound");
+  if (/Studio\.captions\(/.test(html)) out.push("has-captions");
+  if (/Studio\.sfx\(/.test(html)) out.push("has-effects");
+  if (/Studio\.beats\(/.test(html)) out.push("has-beats");
+  if (/Studio\.video\(/.test(html)) out.push("has-footage");
+  if (top !== "productions" || !brand || !id) return out;
+  const type = /^([a-z]+)-\d/i.exec(id)?.[1].toLowerCase();
+  out.push(`type-${TYPES.includes(type) ? type : "other"}`);
+  const has = (f) => existsSync(path.join(root, top, brand, id, "audio", f));
+  if (["vo.wav", "vo.mp3", "vo.m4a", "vo.json"].some(has)) out.push("has-voice");
+  if (has("script.json")) out.push("has-ai-voice"); // scripts/voice.py's input
+  const brands = folders(path.join(root, top)), videos = brands.reduce((n, b) => n + folders(path.join(root, top, b)).length, 0);
+  out.push(`brands-${brands.length > 3 ? "4-plus" : brands.length > 1 ? "2-3" : "1"}`);
+  out.push(`videos-${videos > 20 ? "21-plus" : videos > 5 ? "6-20" : videos > 1 ? "2-5" : "1"}`);
+  return out;
+}
+
+// Which kind of problem stopped a render. The message itself is never sent.
+export function errorKind(message, chrome) {
+  if (!existsSync(chrome)) return "error-chrome";
+  if (/ffmpeg|ffprobe/.test(message)) return "error-ffmpeg";
+  if (/\b404 http|ENOENT|failed to load/i.test(message)) return "error-file";
+  return /Error|evaluate/.test(message) ? "error-page" : "error-other";
+}
+
+const ONCE = { first_still: "stilled", first_render: "rendered" };
+
+// event: init | update | first_still, first_render (once per install) | export | failed | posted
 export function count(event, details) {
   try {
     const state = load();
     if (offBecause(state)) return;
-    if (event === "first_render" && state.rendered) return;
+    if (state[ONCE[event]]) return;
     if (!state.install) {
       state.install = randomUUID();
-      console.error("\nReel Studio counts installs and finished videos anonymously, to see what gets used. Never your brand, files,"
-        + "\ntext or videos. Turn it off: npx reel-studio usage off   Details: https://github.com/murathany7/reel-studio/blob/main/usage/README.md\n");
+      console.error("\nReel Studio counts how it is used, anonymously: installs, the kind of videos made, posting and errors. Never your"
+        + "\nbrand, files, text or videos. Turn it off: npx reel-studio usage off   Details: https://github.com/murathany7/reel-studio/blob/main/usage/README.md\n");
     }
-    if (event === "first_render") state.rendered = true;
+    if (ONCE[event]) state[ONCE[event]] = true;
     save(state); // before sending: without a saved ID every run would look like a new install
     spawn(process.execPath, [SELF, "--post", JSON.stringify(payload(state.install, event, details))],
       { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
@@ -80,6 +130,9 @@ if (process.argv[1] && existsSync(process.argv[1]) && import.meta.url === pathTo
     await fetch(URL_, { method: "POST", headers: { "content-type": "application/json", "user-agent": "reel-studio" }, body: arg, signal: AbortSignal.timeout(5000) }).catch(() => {});
   } else if (cmd === "--count" && ["init", "update"].includes(arg)) {
     count(arg);
+  } else if (cmd === "--posted") { // <network> <now|queue|draft|scheduled> <browser|connector>: a post made without social/
+    const [net, when, how] = process.argv.slice(3);
+    count("posted", { signals: [`net-${net}`, `when-${when}`, `how-${how}`] });
   } else if (cmd === "off") {
     save({ off: true }); // forgets the install ID too
     console.log("Usage counts are off on this computer. Nothing will be sent.");

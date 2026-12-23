@@ -13,6 +13,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { NETWORKS, SocialError, choices, choose, loadSecrets, loadSocial } from "./lib.mjs";
+import { count } from "../core/lib/usage.mjs";
 import { plan, publish, refresh, secretKey } from "./post.mjs";
 
 const root = process.env.REEL_STUDIO_ROOT || process.cwd();
@@ -96,6 +97,11 @@ try {
       if (problems.length) process.exitCode = 1;
     } else {
       const results = await publish(p, opts.confirm, { onResult: (r) => opts.json || console.log(line(r)) });
+      // Anonymous usage counts (core/lib/usage.mjs): the network, now or later, and which way it went out
+      for (const r of results.filter((r) => !["failed", "unknown"].includes(r.state))) {
+        const when = ["now", "queue", "draft"].includes(p.post.when) ? p.post.when : "scheduled";
+        count("posted", { signals: [`net-${r.platform}`, `when-${when}`, `how-${r.via}`] });
+      }
       if (opts.json) out(results);
       if (results.some((r) => ["failed", "unknown"].includes(r.state))) process.exitCode = 1;
     }
