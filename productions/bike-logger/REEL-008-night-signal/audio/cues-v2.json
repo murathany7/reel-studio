@@ -1,0 +1,14 @@
+{
+  "duration": 16.875,
+  "sfx": "sfx-cues-v2.json",
+  "sfx_dir": "sfx",
+  "tracks": [
+    {
+      "file": "music.wav",
+      "role": "music",
+      "start": 0,
+      "volume": 0.8,
+      "fade_out": 0.6
+    }
+  ]
+}
