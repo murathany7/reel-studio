@@ -47,6 +47,12 @@ python3 scripts/voice.py <audio/script.json> <audio/vo>
 # Audio: VO + music (auto-ducked) + SFX → one track at -14 LUFS
 python3 scripts/mix_audio.py <audio/cues.json> <audio/mix.wav>
 
+# Free sound effects (Openverse, CC0): search, then save with source, licence and where the sound hits
+node scripts/sfx.mjs search "camera shutter"
+node scripts/sfx.mjs get "camera shutter" <audio/sfx> --name shutter [--takes 2] [--by]
+# The composition's Studio.sfx() moments → a list the mix reads ("sfx": "sfx-cues.json" in cues.json)
+node core/render.mjs sfx <composition.html> <audio/sfx-cues.json>
+
 # Beat grid of the music, for Studio.beats: bpm, beats, downbeats, onsets
 node scripts/beats.mjs <audio/music.mp3> <audio/beats.json> [--bpm 128]
 
@@ -54,10 +60,11 @@ node scripts/beats.mjs <audio/music.mp3> <audio/beats.json> [--bpm 128]
 scripts/lipsync.sh <audio/vo.wav> <audio/vo.visemes.json> --dialog <audio/vo.txt>
 
 # QA: specs, 30 fps CFR, loudness, hitches/jumps, frozen/black, black or empty first frame, flashes (> 3/s),
-# safe-zone sheet
+# safe-zone sheet, cuts.jpg (the frames around each cut), phone_sheet.jpg (every second at phone width)
 scripts/qa-video.sh <video.mp4> <qa_dir> [1080x1920] [30]
 
-# Text QA on the composition: hook by 3 s, size, contrast against what is behind each glyph, text under the Reels UI
+# Text QA on the composition: hook by 3 s, size, contrast against what is behind each glyph, text under the Reels UI,
+# lines gone before they can be read, anything over a face (macOS). data-qa-ignore="read" / "face" opts an element out
 # → <qa_dir>/text.md, text.json, flagged/text_*.jpg. Exits 1 on a ❌. data-qa-skip opts decoration out
 node core/render.mjs text-qa <composition.html> <qa_dir> [--every 0.25] [--format 4x5]
 
@@ -102,7 +109,8 @@ Engines (Three.js, Pixi, SVG rig, Lottie, plates, lip sync): see `engines/README
 | `Studio.wait(promise)` | Hold frame 0 until it settles |
 | `Studio.random(seed)` | Seeded random number generator |
 | `Studio.lottie(el, path, { start, loop, speed })` | Lottie layer |
-| `Studio.video(el, { start })` | Pre-rendered plate (Blender, capture, footage) |
+| `Studio.video(el, { start, from, speed, duration })` | Pre-rendered plate (Blender, capture, footage). `from`: second of the footage to start at. `speed`: a number, a ramp over `duration` (`hero`, `rush`, `rush-in`, `rush-out`) or `[[seconds, speed], …]`, 0.1–10 |
+| `Studio.sfx(name, at, { volume, lead, length })` | A sound on this moment, for the mix (nothing plays in the page). `lead: "all"` for a riser; `length`: seconds kept after the hit |
 | `Studio.onSeek(fn, { late: true })` | Run after every other layer has drawn (reads their pixels) |
 | `Studio.setup({ …, motionBlur: true })` | Motion blur in every render of this piece (`{ samples = 8, shutter = 0.5 }`); `--motion-blur` / `--shutter` override it. Stills get it too, so QA frames match the video |
 | `Studio.setup({ …, formats: ["4x5", "1x1", "16x9"] })` | Other formats this layout supports; `<html>` gets `fmt-<name>` |

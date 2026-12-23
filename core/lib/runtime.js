@@ -30,6 +30,7 @@
   const pending = [];
   const plates = [];
   const swaps = [];
+  const sounds = [];
 
   // Export sizes per format. 9x16 is the default; a composition lists the others it supports in Studio.setup.
   const FORMATS = { "9x16": [1080, 1920], "4x5": [1080, 1350], "1x1": [1080, 1080], "16x9": [1920, 1080] };
@@ -105,13 +106,56 @@
       return anim;
     },
 
+    /** Speed presets for Studio.video, as [position 0…1, speed] points stretched over the clip's `duration`. */
+    RAMPS: {
+      hero: [[0, 1.6], [0.35, 1.6], [0.5, 0.3], [0.65, 0.3], [0.8, 1.6], [1, 1.6]],  // slow motion on the middle
+      rush: [[0, 0.4], [0.3, 0.4], [0.5, 3], [0.7, 0.4], [1, 0.4]],                    // held, a fast middle, held
+      "rush-in": [[0, 4], [0.5, 0.5], [1, 0.5]],                                          // lands out of a cut
+      "rush-out": [[0, 0.5], [0.5, 0.5], [1, 4]],                                         // speeds into the next cut
+    },
+
+    /** Seconds of footage played after x seconds on screen, as a function of x. `speed`: a number, a RAMPS name (needs
+     *  `duration`) or points [[seconds, speed], …]. Speed changes evenly in ratio between points (0.5 → 2 passes 1 at the
+     *  middle) and holds before the first and after the last. A closed form, so any frame can be asked for first. */
+    speedCurve(speed = 1, duration) {
+      let pts = speed;
+      if (typeof speed === "number") pts = [[0, speed]];
+      else if (typeof speed === "string") {
+        if (!this.RAMPS[speed]) throw new Error(`Unknown speed ramp "${speed}" (${Object.keys(this.RAMPS).join(", ")})`);
+        if (!(duration > 0)) throw new Error(`The "${speed}" ramp needs the clip's duration on screen`);
+        pts = this.RAMPS[speed].map(([k, v]) => [k * duration, v]);
+      }
+      if (!Array.isArray(pts) || !pts.length || pts.some(([t, v], i) => !(t >= 0) || !(v >= 0.1 && v <= 10) || (i && t <= pts[i - 1][0]))) {
+        throw new Error("speed: a number, a ramp name, or points [[seconds, speed], …] in time order, speeds 0.1 to 10");
+      }
+      if (pts[0][0] > 0) pts = [[0, pts[0][1]], ...pts];
+      const part = (d, x, v0, v1) => {  // footage played x seconds into a stretch of d seconds from speed v0 to v1
+        const k = Math.log(v1 / v0);
+        return Math.abs(k) < 1e-9 ? v0 * x : (v0 * d * Math.expm1((k * x) / d)) / k;
+      };
+      const at = [0];
+      for (let i = 1; i < pts.length; i++) {
+        const d = pts[i][0] - pts[i - 1][0];
+        at.push(at[i - 1] + part(d, d, pts[i - 1][1], pts[i][1]));
+      }
+      return (x) => {
+        if (x <= 0) return x * pts[0][1];
+        const i = pts.findLastIndex(([t]) => t <= x), next = pts[i + 1];
+        return at[i] + (next ? part(next[0] - pts[i][0], x - pts[i][0], pts[i][1], next[1]) : (x - pts[i][0]) * pts[i][1]);
+      };
+    },
+
     /** Register a <video> element (a pre-rendered plate: Blender, a capture, footage).
      *  In a render the renderer decodes the plate to still frames with ffmpeg and the runtime shows them in an
      *  <img> that copies the video's computed style every frame (so GSAP tweens on the video still apply).
-     *  Chrome never decodes the video then: no seek races, and colours are ffmpeg's. Previews play the video. */
-    video(el, { start = 0 } = {}) {
+     *  Chrome never decodes the video then: no seek races, and colours are ffmpeg's. Previews play the video.
+     *  `start`: when the clip starts on screen. `from`: the second of the footage it starts at. `speed`: a number, a
+     *  ramp ("hero", "rush", "rush-in", "rush-out", with `duration` = seconds on screen) or [[seconds, speed], …]
+     *  (speedCurve). Under 1x a frame is held longer: shoot at 60 or 120 fps for smooth slow motion. */
+    video(el, { start = 0, from = 0, speed = 1, duration } = {}) {
       el.muted = true; el.pause();
-      const plate = { el, start, img: null };
+      const played = this.speedCurve(speed, duration);
+      const plate = { el, img: null, timeAt: (t) => from + played(t - start) };
       plates.push(plate);
       if (params.get("plates") === "frames") {
         plate.src = el.currentSrc || el.src || el.querySelector("source")?.src;
@@ -132,7 +176,7 @@
         el.addEventListener("error", fail, { once: true });
       }));
       this.onSeek((t) => new Promise((res) => {
-        const target = Math.max(0, Math.min(t - start, (el.duration || 0) - 0.001));
+        const target = Math.max(0, Math.min(plate.timeAt(t), (el.duration || 0) - 0.001));
         if (Math.abs(el.currentTime - target) < 0.0005) return res();
         // "seeked" can fire before the new frame is painted, and a screenshot then catches the old one (seen on a
         // cold CI runner): also wait for the frame to be presented. A seek within the same plate frame presents
@@ -157,6 +201,17 @@
         el.currentTime = target;
       }));
       return el;
+    },
+
+    /** Say that a sound belongs to this moment of the picture: Studio.sfx("whoosh", Studio.bar(4)). Nothing plays here;
+     *  `render.mjs sfx <comp> audio/sfx-cues.json` writes the list and scripts/mix_audio.py puts the sound's hit on it,
+     *  so a sound follows its cut when the cut is re-timed. `volume`: 1 = as saved (above 1 for thin clicks); `lead`: seconds of the sound kept before its
+     *  hit ("all" for a riser that builds into the moment); `length`: seconds kept from the hit, faded out. Names are sounds in audio/sfx (scripts/sfx.mjs). */
+    sfx(name, at, { volume = 0.5, lead = 0.08, length } = {}) {
+      if (!name || !Number.isFinite(at) || at < 0) throw new Error(`Studio.sfx("${name}", ${at}): needs a name and a time in seconds`);
+      if (lead !== "all" && !(lead >= 0)) throw new Error(`Studio.sfx("${name}"): lead is seconds or "all"`);
+      if (length !== undefined && !(length > 0)) throw new Error(`Studio.sfx("${name}"): length is seconds`);
+      sounds.push({ name, at: +at.toFixed(4), volume, lead, length });
     },
 
     /** What to read a layer's pixels from (a canvas, an <img> or a <video>; a plate's frame <img> in a render). */
@@ -402,7 +457,7 @@
     "clip-path", "mix-blend-mode", "z-index", "box-sizing"];
   async function showPlateFrame(plate, t) {
     const { el, img, frames } = plate;
-    const n = Math.max(0, Math.min(frames.count - 1, Math.floor((t - plate.start) * frames.fps + 1e-6)));
+    const n = Math.max(0, Math.min(frames.count - 1, Math.floor(plate.timeAt(t) * frames.fps + 1e-6)));
     const cs = getComputedStyle(el);
     img.style.cssText = PLATE_STYLE.map((k) => `${k}:${cs.getPropertyValue(k)}`).join(";");
     if (plate.n === n) return;
@@ -435,6 +490,7 @@
   window.Studio = Studio;
   window.__seek = seek;
   window.__meta = () => Studio.meta;
+  window.__sfx = () => sounds;
   // The renderer reads the plates, decodes them with ffmpeg and hands back where their frames are.
   window.__plates = () => plates.map((p, i) => ({ i, src: p.src }));
   window.__usePlates = async (list) => {

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /* Find the beat grid of a music track, for cutting on the beat (Studio.beats in core/lib/runtime.js).
  *
- *   node scripts/beats.mjs <music.(mp3|wav|m4a…)> <beats.json> [--bpm 128] [--min 70] [--max 180] [--bar 4]
+ *   node scripts/beats.mjs <music.(mp3|wav|m4a…)> <beats.json> [--bpm 128] [--downbeat 0] [--min 70] [--max 180] [--bar 4]
  *
  * Writes { source, duration, bpm, offset, beatsPerBar, beats: [s…], downbeats: [s…], onsets: [s…] }.
  *   beats      a steady grid (reel music rarely drifts): the tempo from the autocorrelation of a spectral-flux
  *              onset curve, the phase where the grid lands on the most onset energy
  *   downbeats  every beatsPerBar-th beat, starting at the beat with the most low-end energy (the kick)
  *   onsets     individual hits (drums, note starts), for accents that are not on the grid
- * --bpm fixes the tempo when it is known (only the phase is searched). Times are seconds from the start of the
+ * --bpm fixes the tempo when it is known (only the phase is searched). --downbeat <s> says where a bar starts when the
+ * music doesn't accent it (every kick equally loud): the beat nearest to it becomes beat 1 of a bar. Times are seconds from the start of the
  * file; give the music's "start" from audio/cues.json to Studio.beats(..., { offset }).
  * Needs ffmpeg. No other dependencies.
  */
@@ -18,7 +19,7 @@ import path from "node:path";
 
 const [input, output, ...rest] = process.argv.slice(2);
 if (!input || !output) {
-  console.error("usage: beats.mjs <music> <beats.json> [--bpm N] [--min 70] [--max 180] [--bar 4]");
+  console.error("usage: beats.mjs <music> <beats.json> [--bpm N] [--downbeat S] [--min 70] [--max 180] [--bar 4]");
   process.exit(2);
 }
 const opt = {};
@@ -172,7 +173,10 @@ const beats = grid.map((q) => round(toSec(q)));
 
 // Downbeats: the bar position with the most low-end onset energy
 let bar = 0, barScore = -1;
-for (let k = 0; k < perBar; k++) {
+if (opt.downbeat !== undefined) {
+  const near = beats.reduce((bi, b, i) => (Math.abs(b - opt.downbeat) < Math.abs(beats[bi] - opt.downbeat) ? i : bi), 0);
+  bar = near % perBar;
+} else for (let k = 0; k < perBar; k++) {
   let s = 0;
   for (let i = k; i < grid.length; i += perBar) s += at(low, grid[i]) + 0.25 * at(all, grid[i]);
   if (s > barScore) { barScore = s; bar = k; }

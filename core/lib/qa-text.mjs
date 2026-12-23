@@ -8,6 +8,9 @@
  *     contrast is the better of the glyphs' darkest and lightest tenth against the median background (WCAG ratio),
  *     so white type with a dark stroke over a bright plate passes, as it reads.
  *   - safe zones (9:16): boxes that reach into the organic or paid Reels UI areas
+ *   - reading time: a line stays up at least 0.5 s plus 0.3 s a word (one or two words: 0.4 s). Only a warning: a fast
+ *     montage may mean it. Captions follow the voice and are left out; data-qa-ignore="read" opts a line out
+ *   - faces: nothing drawn over a person's face (core/lib/qa-face.mjs)
  *   - hook: the first time a large, readable line is on screen; it must be by 3 s (sound off)
  *
  * Decoration that is not meant to be read (faint watermark glyphs, dial ticks) opts out with data-qa-skip.
@@ -73,6 +76,7 @@ export const COLLECT = `(() => {
         x1: Math.max(cur.box.x1, box.x1), y1: Math.max(cur.box.y1, box.y1) };
     }
     const unit = units.get(u.dataset.qaId);
+    unit.timed = !u.closest(".captions, [data-qa-ignore~=read]");
     unit.text = (unit.text + " " + n.textContent.trim()).trim().replace(/\\s+/g, " ");
   }
   return [...units.values()];
@@ -118,11 +122,32 @@ export function measure(withPng, withoutPng, units) {
   return out;
 }
 
+const EDGE_SLACK = 0.008;  // of the width: 8 px at 1080
+
 function zonesHit(box, W, H) {
   // A box past the stage edge is entering or leaving (a push, a slide): not placed there
   if (box.x0 < 0 || box.y0 < 0 || box.x1 > W || box.y1 > H) return "";
-  const hit = (z) => box.y0 < z.top * H || box.y1 > (1 - z.bottom) * H || box.x0 < z.left * W || box.x1 > (1 - z.right) * W;
+  // Glyphs and their glow reach a few px past the box they are laid out in: not a problem
+  const s = EDGE_SLACK * W;
+  const hit = (z) => box.y0 < z.top * H - s || box.y1 > (1 - z.bottom) * H + s || box.x0 < z.left * W - s || box.x1 > (1 - z.right) * W + s;
   return hit(ZONES.organic) ? "organic" : hit(ZONES.paid) ? "paid" : "";
+}
+
+/** Seconds a line needs on screen to be read once. */
+export const readTime = (text) => {
+  const words = text.trim().split(/\s+/).length;
+  return words <= 2 ? 0.4 : +(0.5 + 0.3 * words).toFixed(2);
+};
+
+// Longest time a block stayed up without a break. A line can appear just after one sample and leave just before
+// another, so one step is added: a warning means it was too short however the samples fell.
+function longestStay(times, every) {
+  let best = 1, run = 1;
+  for (let i = 1; i < times.length; i++) {
+    run = times[i] - times[i - 1] < every * 1.5 ? run + 1 : 1;
+    best = Math.max(best, run);
+  }
+  return +((best + 1) * every).toFixed(2);
 }
 
 const median = (xs) => [...xs].sort((a, b) => a - b)[xs.length >> 1];
@@ -136,7 +161,7 @@ export function summarise(samples, meta, every, persist = 0.5) {
   for (const { t, units } of samples) {
     for (const u of units) {
       const px = u.px / k;
-      const b = blocks.get(u.id) ?? { id: u.id, text: u.text, first: t, last: t, seen: [] };
+      const b = blocks.get(u.id) ?? { id: u.id, text: u.text, first: t, last: t, seen: [], timed: u.timed !== false };
       b.last = t;
       if (u.text.length > b.text.length) b.text = u.text;
       const zone = vertical ? zonesHit(u.box, meta.width, meta.height) : "";
@@ -153,12 +178,14 @@ export function summarise(samples, meta, every, persist = 0.5) {
     const low = seen.filter((s) => s.contrast < need);
     const organic = seen.filter((s) => s.zone === "organic"), paid = seen.filter((s) => s.zone);
     const zoneAt = (organic[0] ?? paid[0])?.t ?? null;
+    const stay = longestStay(seen.map((s) => s.t), every), needed = readTime(b.text);
     const zoneGrade = grade(organic) === "fail" ? "fail" : paid.length ? "warn" : "ok";
     return {
       ...b, px: +px.toFixed(1), size: px < LIMITS.minPx ? "fail" : px < LIMITS.warnPx ? "warn" : "ok",
       need, minContrast: +worst.contrast.toFixed(2), contrastAt: (low[0] ?? worst).t, lowFor: +(low.length * every).toFixed(2),
       contrastResult: grade(low),
       zone: zoneGrade === "ok" ? "" : organic.length ? "organic" : "paid", zoneAt, zoneResult: zoneGrade,
+      stay, readNeeds: needed, readResult: b.timed && stay < needed ? "warn" : "ok",
     };
   });
   return { blocks: list, hook, hookOk: !!hook && hook.t <= LIMITS.hookBy };
@@ -166,9 +193,9 @@ export function summarise(samples, meta, every, persist = 0.5) {
 
 const cut = (s, n = 48) => (s.length > n ? s.slice(0, n - 1) + "…" : s).replace(/\|/g, "\\|");
 
-export function report(name, meta, sum, every) {
+export function report(name, meta, sum, every, faces = null) {
   const icon = { ok: "✅", warn: "⚠️", fail: "❌" };
-  const issues = sum.blocks.filter((b) => b.size !== "ok" || b.contrastResult !== "ok" || b.zoneResult !== "ok");
+  const issues = sum.blocks.filter((b) => b.size !== "ok" || b.contrastResult !== "ok" || b.zoneResult !== "ok" || b.readResult !== "ok");
   const lines = [
     `# Text QA: ${name}`, "",
     `${meta.width}x${meta.height}, sampled every ${every} s. Sizes are per 1080 px of the short side. ` +
@@ -177,16 +204,21 @@ export function report(name, meta, sum, every) {
     "| Check | Value | Result |", "|---|---|---|",
     `| Hook by ${LIMITS.hookBy} s (≥ ${LIMITS.hookPx} px, ≥ 3:1, clear of the Reels UI) | ${sum.hook ? `"${cut(sum.hook.text)}" at ${sum.hook.t} s` : "none"} | ${sum.hookOk ? "✅" : "❌ say the point in big type in the first 3 s (sound off)"} |`,
     `| Text blocks | ${sum.blocks.length} | — |`,
-    ...[["Too small", (b) => b.size], ["Low contrast", (b) => b.contrastResult], ["In the Reels UI", (b) => b.zoneResult]].map(([name, f]) => {
+    ...[["Too small", (b) => b.size], ["Low contrast", (b) => b.contrastResult], ["In the Reels UI", (b) => b.zoneResult], ["Gone before it can be read", (b) => b.readResult]].map(([name, f]) => {
       const fail = sum.blocks.filter((b) => f(b) === "fail").length, warn = sum.blocks.filter((b) => f(b) === "warn").length;
       return `| ${name} | ${fail} fail, ${warn} warn | ${fail ? "❌" : warn ? "⚠️" : "✅"} |`;
     }),
+    ...(faces ? [`| Something over a face | ${faces.skipped ? `not checked: ${faces.skipped}` : faces.covered.length ? `${faces.covered.length} moments` : `none (${faces.seen} faces seen)`} | ${faces.skipped ? "—" : faces.covered.length ? "⚠️" : "✅"} |`] : []),
   ];
+  if (faces?.covered.length) {
+    lines.push("", "## Covered faces", "", "| At | Covered | Evidence |", "|---|---|---|",
+      ...faces.covered.map((c) => `| ${c.t} s | ${Math.round(c.covered * 100)}% | \`${c.evidence}\` |`));
+  }
   if (issues.length) {
     lines.push("", "## Blocks to fix", "",
       "| Text | On screen | Size (typical) | Contrast (worst) | Reels UI | Evidence |", "|---|---|---|---|---|---|");
     for (const b of issues) {
-      lines.push(`| "${cut(b.text)}" | ${b.first}–${b.last} s | ${icon[b.size]} ${b.px} px | ` +
+      lines.push(`| "${cut(b.text)}" | ${b.first}–${b.last} s${b.readResult !== "ok" ? ` ⚠️ up for ${b.stay} s at most, needs ${b.readNeeds} s` : ""} | ${icon[b.size]} ${b.px} px | ` +
         `${icon[b.contrastResult]} ${b.minContrast}:1, needs ${b.need}${b.lowFor ? `; low for ${b.lowFor} s from ${b.contrastAt} s` : ""} | ` +
         `${b.zone ? `${icon[b.zoneResult]} ${b.zone} @ ${b.zoneAt} s` : "✅"} | ${b.evidence ? `\`${b.evidence}\`` : ""} |`);
     }
