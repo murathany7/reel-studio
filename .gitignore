@@ -41,9 +41,14 @@ productions/**/qa/beats/
 productions/**/refs/*.jpg
 productions/**/refs/*.png
 
-# Yuppo is a company brand: its kit, fonts (Pangea Afrikan is commercial) and productions stay out of the public repo
-brands/yuppo/
-productions/yuppo/
+# Real brands and their productions stay out of this public repo: only the template and the worked example are tracked
+brands/*
+!brands/_template/
+!brands/bike-logger/
+productions/*
+!productions/_TEMPLATE/
+!productions/bike-logger/
+STATUS.local.md
 
 # Python package build output (packaging/build-python.sh)
 python/src/reel_studio/kit/

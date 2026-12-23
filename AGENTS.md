@@ -17,9 +17,11 @@ renderer, several engines plugged into one clock, one folder per brand, one fold
 | A cartoon character or mascot | `.agents/skills/character-2d` |
 | Recording a brand's live website | `.agents/skills/capture-site` |
 | A new brand | `.agents/skills/new-brand` |
+| Setting up, updating or repairing the kit for someone | `.agents/skills/setup` |
+| *Optional:* posting or scheduling a finished video, with the accounts the person already has | `.agents/skills/post-social`, `social/README.md` |
 | *Optional:* the person reviews in the desk (frame notes, approvals) | `.agents/skills/review-desk`, `desk/README.md` |
 | Render, audio and QA commands | `core/README.md` |
-| What is in progress, decided, learned | `STATUS.md` |
+| What is in progress, decided, learned | `STATUS.md` (and `STATUS.local.md` if it is there: private notes, never committed) |
 
 | Path | What |
 |---|---|
@@ -28,6 +30,8 @@ renderer, several engines plugged into one clock, one folder per brand, one fold
 | `engines/` | One adapter per engine: `three.js`, `pixi.js`, `svg-rig.js`, `lipsync.js`, `capture.mjs`, `blender/` |
 | `.agents/skills/` | The skills (SKILL.md). Codex and Copilot read them here; `.claude/skills` is a symlink to it |
 | `desk/` | *Optional* local review app: player, frame notes, renders, approvals, "Send to agent"; `reel-desk` MCP server (not registered by default). Nothing else depends on it |
+| `social/` | *Optional* posting: sign-in, one connector per network, preview and confirm. Keys live outside the project. Nothing else depends on it |
+| `usage/` | The maintainer's usage-count server and what the kit sends (`core/lib/usage.mjs`; not shipped). `reel-studio usage off` stops it |
 | `scripts/` | Audio mix, transcription, lip sync (`lipsync.sh`, Rhubarb), video QA, frame extraction, SVG → PNG |
 | `brands/<slug>/` | Identity: facts and their sources, colours and fonts (`tokens.css`), `assets/`, voice, *Look range*, `compliance.md` |
 | `productions/<brand>/<ID>-<slug>/` | One piece: README (storyboard → explainer), `refs/`, `composition/`, `audio/`, `qa/`, `export/` |
@@ -52,11 +56,6 @@ of the chat unless they ask. Report outcomes, not process. Details: `make-video`
 5. Every frame is a pure function of `t` (rules in `engines/README.md`). If two renders of a frame differ, it is a bug.
 6. Check every idea against *What makes a reel work* (`make-video`): hook in the first second, a voice, a face, the
    real product, a change every second, worth sending. A look is a treatment on the real product, not a template.
-
-## Related repos (read-only, for facts)
-
-- `../marketing-reels-skill`: the Yuppo-only kit this grew from (Yuppo brand kit, research, productions).
-- `../bikelog`: Bike Logger; its live page was captured for the first `capture-site` reel.
 
 ## Checks
 

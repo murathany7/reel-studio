@@ -40,7 +40,7 @@ Then use the questions below for each beat.
 |---|---|---|
 | GSAP / SVG / Lottie / Pixi / Three.js | seconds (demo: 16 s for 180 frames, all engines) | edit HTML, re-render |
 | Blender (Eevee) | ~9 s per second of video at 540×960 for the simple example scene, including start-up; much more for full size, complex scenes or Cycles | edit the Python scene, re-render the plate, then the composition |
-| Page capture | ~1 s per frame (the Bike Logger capture took ≈5 min for 28 s) | re-drive the page, re-capture |
+| Page capture | ~1 s per frame (≈5 min for a 28 s reel) | re-drive the page, re-capture |
 
 ## Write the choice down
 

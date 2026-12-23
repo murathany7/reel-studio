@@ -41,6 +41,8 @@ test("versions match in package.json, the plugin manifests and pyproject.toml", 
   for (const f of PLUGINS) assert.equal(json(f).version, v, f);
   const py = readFileSync(path.join(ROOT, "python/pyproject.toml"), "utf8").match(/^version = "([^"]+)"/m)[1];
   assert.equal(py, v, "python/pyproject.toml");
+  const usage = readFileSync(path.join(ROOT, "core/lib/usage.mjs"), "utf8").match(/^export const VERSION = "([^"]+)"/m)[1];
+  assert.equal(usage, v, "core/lib/usage.mjs");
 });
 
 test("CHANGELOG.md has a section for this version (the GitHub Release notes start with it)", () => {

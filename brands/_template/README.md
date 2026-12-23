@@ -1,6 +1,6 @@
 # <Brand name>
 
-> Copy this folder to `brands/<slug>/` (lowercase-kebab, e.g. `yuppo`, `bike-logger`) and fill every section.
+> Copy this folder to `brands/<slug>/` (lowercase-kebab, e.g. `corner-bakery`) and fill every section.
 > The `new-brand` skill walks through it. A brand is ready when every ❓ is gone.
 
 ## Who it is
@@ -51,6 +51,18 @@ The identity above goes into every piece. The art direction is picked per piece 
 - Never sounds like: …
 - Words we use / avoid: …
 - Voiceover voice (ElevenLabs voice id, settings) and music mood: …
+
+## What they like
+
+Filled in as you work together, from what the person picks, changes and turns down. The default for the next video; what they ask
+for today always wins.
+
+| | |
+|---|---|
+| Voice and face | |
+| Length, formats, networks | |
+| Looks and pace they liked / turned down | |
+| How they review and post | (chat or desk; posts themselves, or asks for it; usual days and times) |
 
 ## Compliance
 

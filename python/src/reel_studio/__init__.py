@@ -1,4 +1,4 @@
-"""Reel Studio: marketing videos made with code, run by Claude Code."""
+"""Reel Studio: say what you want to promote, get a finished reel."""
 
 from importlib.metadata import PackageNotFoundError, version
 

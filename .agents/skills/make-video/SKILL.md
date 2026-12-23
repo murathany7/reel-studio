@@ -21,7 +21,20 @@ to them: curious, quick, opinionated, plain-spoken.
   better one. Never just do what was asked when you can see it will flop. Say why in one line.
 - **Translate vague notes into a choice.** "Make it pop" → "More pop could mean faster cuts, a bigger first line, or
   brighter colour. Which one? (I'd do faster cuts.)"
+- **Fit the person.** A first-timer gets ideas and pictures; someone who arrives with a script, a deadline or exact specs gets straight to it.
+  Match their language, length and pace. Read *What they like* in the brand's README, start from it instead of asking again ("Your own
+  voice and vertical, like last time?"), and add to it when they pick, change or turn something down. What they ask for today wins.
 - **Keep the person's words.** Their product names, their customer's words, their jokes.
+
+## Several at once
+
+"Plan next week", "three posts for the launch", "keep my Instagram going": don't run the whole conversation once per video.
+
+1. One message: a short list with the day, the idea, who it's for and the look, each one different. Ask the voice and face question once
+   for all of them. Say which you'd make first.
+2. Show the storyboards together, a few plain lines each. One yes can cover all of them; one they skip or question isn't approved.
+3. Make them one after another and send each when it's ready. The checks in this skill apply to every one.
+4. If they want them posted, show all the posts with their days in one preview (`post-social`). One yes can cover what they saw.
 
 ## 1. The conversation (before anything is made)
 
@@ -47,6 +60,20 @@ Then talk, in this order. Skip what the request or the brand folder already answ
    A look is a *treatment* on the real product, never a template to fill in.
 5. **The script.** A short plain table: time, what you see, what you hear, the words on screen. Then the 3 hook
    variants for the first second. Ask: "Shall I make it?"
+
+**Show it simply.** The README holds the full spec; the chat gets a short version a non-technical person can approve
+at a glance:
+
+- the look in one line, with its style frame (from `qa/directions/`) when there is one
+- the hook, and the other two variants in one line each
+- the beats as plain sentences: "0–3 s: the tray glows in the dark, 'Your ride, measured'". No engine names, easing,
+  file paths or table columns
+- length, format(s) and sound (VO / music / silent) in one line
+- only the choices that need the person: a claim without a source, a costly engine (Blender, a long capture), a look
+  from the brand's *ask first* list
+
+Show engines, timings, defaults or the full table only when asked, or when a decision depends on them. Point to the
+README for the rest ("full spec in section 3").
 
 **No production before a clear yes** to the idea, look and script. The first time in a project, offer the desk in
 one line: "Prefer to review on a page? I can open one." (`review-desk`). Never tick approval yourself.
@@ -79,6 +106,8 @@ Length: 15–20 s for most pieces, up to ~40 s when it teaches something with a 
 | Character | `character-2d` skill (SVG rig, Lottie, Rive, lip sync) |
 | Voice | The person's recording → `audio/vo.wav`. AI, free and local: `audio/script.json` (lines with start times) → `python3 scripts/voice.py audio/script.json audio/vo` → `vo.wav` + `vo.json` (word times for captions; it warns when a line runs into the next). AI, better: ElevenLabs MCP (`.mcp.json`). Disclose AI voices where the platform asks |
 | Audio | Music and SFX → `audio/`. Cue sheet `audio/cues.json` → `python3 scripts/mix_audio.py audio/cues.json audio/mix.wav` (ducks music under the voice). Word timings from a recording: `scripts/transcribe.sh`. Mouth shapes: `scripts/lipsync.sh` |
+| Sound effects | `sound.md`: few, each with a cause on screen. `node scripts/sfx.mjs get "<what>" audio/sfx --name <name>` (free, CC0), `Studio.sfx("<name>", <time>)` in the composition, `node core/render.mjs sfx <comp> audio/sfx-cues.json`, then mix |
+| Motion | `motion.md`, before writing the timeline: easing by role, titles that hold still, scene changes with a cause, speed ramps on footage, and what looks generated |
 | Beat grid | `node scripts/beats.mjs audio/music.mp3 audio/beats.json`; in the composition `await Studio.beats(...)`, cut on `Studio.bar(n)` / `Studio.beat(n)` |
 | Captions | `Studio.captions(el, "../audio/vo.json", { style: "karaoke" \| "pop" \| "highlight", upper, maxChars, lines, gap })`. One spoken phrase per caption page: check the stills for a sentence split across pages |
 | Composition | `composition/index.html`. Start from the chosen look's starter (or blank), not an earlier production, unless the piece is a deliberate variant of one (say so). The starters are 5 s sketches: the product, the voice and the pacing come from this piece's script. Load `/core/lib/base.css`, `/brands/<slug>/tokens.css`, `/looks/<look>/look.css` (+ `/looks/fx.js`). Patterns: `examples/engines-demo/`, `examples/reel-layer/`. Text inside `.safe` (paid) or `.safe-organic` |
@@ -93,15 +122,17 @@ question at most.
 ## 4. QA (never skip; the person only hears the result)
 
 1. `scripts/qa-video.sh export/<ID>.mp4 qa` → `qa/report.md`. Every ❌ fixed. Every jump an intended cut or fixed.
+   Look at `qa/cuts.jpg` (the frames around each cut) and `qa/phone_sheet.jpg` (what a viewer's phone shows).
 2. `node core/render.mjs text-qa <comp> qa` → `qa/text.md`: hook readable at once, text ≥ 28 px (aim 40+),
-   contrast, nothing under the Reels UI. Every ❌ fixed or explained. Look at `qa/flagged/text_*.jpg`.
+   contrast, nothing under the Reels UI, lines up long enough to read, nothing over a face (macOS only). Every ❌ fixed
+   or explained; a ⚠️ is a question: fix it, or keep it on purpose. Look at `qa/flagged/text_*.jpg`.
    `node core/render.mjs layout-qa <comp> qa` → `qa/layout.md`: text cut off by its box or the stage, words split
    across lines, text over text or over the logo, things outside `.safe`, broken images. Every ❌ fixed; mark an
    intended case on the element (`data-qa-lines="2"`, `data-qa-ignore="overlap"`) and say why in the README.
 3. `node core/render.mjs stills <comp> qa/beats --at <beats> --safe`, and **look at each one**: safe zone, nothing
    cut off, no half-loaded asset, no overlap, spelling, captions whole, the look held throughout.
 4. Determinism spot check with WebGL or plates: one frame twice, same md5.
-5. Listen once: voice in sync with captions (and mouth), music under the voice, −14 LUFS.
+5. Read the stills against *It looks generated when…* (`motion.md`). Sound: voice in sync with captions (and mouth), music under the voice, −14 LUFS.
 6. Fact check: every claim has a source in the brand README. `compliance.md` passes.
 7. **The hit check**: go down *What makes a reel work* and note in the README which rules the piece meets and which
    it can't (e.g. "no face: the person declined"). Tell the person the one thing that would make it stronger.
@@ -111,6 +142,9 @@ question at most.
 To the person, in plain words: the video (and other formats), its length and size, a suggested post caption and
 first comment, and **one thing to test next** (usually a second hook: "Post this one, then try the version that opens
 on the replay; whichever holds people longer wins").
+
+If they ask, or posted from here before, offer to post it (`post-social`). Otherwise mention it once per project, in one line
+they can ignore: "I can also post it for you, from the accounts you're already logged in to." It is always optional.
 
 Quietly: README sections 5–7 (log, fact check, rebuild commands), status `delivered`, `STATUS.md` row and anything
 learned in *Learnings*.

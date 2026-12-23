@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Marketing videos, reels, ads and posts made with code, using the **Reel Studio** kit
+Marketing videos, reels, ads and posts for your brands, made with the **Reel Studio** kit
 (<https://github.com/murathany7/reel-studio>). One deterministic renderer, several engines on one clock, one folder
 per brand, one folder per production.
 
@@ -15,6 +15,8 @@ per brand, one folder per production.
 | 3D (Three.js, Blender) | `scene-3d` skill |
 | A cartoon character or mascot | `character-2d` skill |
 | Recording a brand's live website | `capture-site` skill |
+| Updating or repairing the kit | `setup` skill |
+| *Optional:* posting or scheduling a finished video, with the accounts the person already has | `post-social` skill, `social/README.md` |
 | *Optional:* the person reviews in the desk (frame notes, approvals) | `review-desk` skill, `desk/README.md` |
 | Render, audio and QA commands | `core/README.md` |
 | What is in progress, decided, learned | `STATUS.md` |
@@ -25,6 +27,7 @@ per brand, one folder per production.
 | `engines/` | One adapter per engine |
 | `.agents/skills/` | The skills (Codex and Copilot read them here; Claude Code from `.claude/skills/`) |
 | `desk/` | *Optional* review app (`node desk/server.mjs`): frame notes, renders, approvals. Nothing else depends on it |
+| `social/` | *Optional* posting to social media: nothing goes out without a yes to the exact preview; keys live outside the project |
 | `scripts/` | Audio mix, transcription, lip sync, video QA, frame tools |
 | `brands/<slug>/` | Identity: facts and their sources, colours, fonts, voice, *Look range*, `compliance.md` (start from `brands/_template`) |
 | `looks/` | Art directions with a working starter each; pick one per piece |
