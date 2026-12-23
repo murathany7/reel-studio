@@ -12,12 +12,14 @@ test("npm package ships the kit", () => {
     "engines/gl-transitions.js", "engines/rive.js", "looks/README.md", "looks/fx.js", "looks/neon-noir/starter.html", "scripts/looks.mjs", "core/lib/beginframe.mjs", "scripts/beats.mjs",
     "engines/lipsync.js", "engines/blender/lipsync.py", "scripts/lipsync.sh",
     "desk/server.mjs", "desk/mcp.mjs", "desk/lib.mjs", "desk/index.html", "desk/app.js",
+    "social/cli.mjs", "social/connect.html", "social/platforms/buffer.mjs", "brands/_template/social.json", "productions/_TEMPLATE/post.json",
     "scripts/init-project.sh", "scripts/qa-video.sh", "scripts/mix_audio.py",
     "templates/project/AGENTS.md", "templates/project/CLAUDE.md", "templates/project/STATUS.md", "templates/project/gitignore",
     "brands/_template/README.md", "productions/_TEMPLATE/README.md",
     "examples/engines-demo/index.html", "examples/engines-demo/plates/blob.mp4", "examples/engines-demo/talk.visemes.js",
     "examples/reel-layer/index.html", "examples/reel-layer/audio/beats.json", "examples/reel-layer/audio/words.json",
-    ".agents/skills/make-video/SKILL.md", "LICENSE", "README.md",
+    ".agents/skills/make-video/SKILL.md", ".agents/skills/make-video/motion.md", ".agents/skills/make-video/sound.md",
+    "scripts/sfx.mjs", "core/lib/qa-face.mjs", "core/lib/faces.swift", "LICENSE", "README.md",
   ]) assert.ok(files.includes(f), `missing ${f}`);
 });
 
@@ -32,7 +34,7 @@ test("npm package leaves out brands, productions and repo-only files", () => {
 });
 
 test("npm package stays small", () => {
-  assert.ok(files.length < 120, `${files.length} files`);  // 100 at 0.2.6 (looks + lip sync), 0.6 MB
+  assert.ok(files.length < 130, `${files.length} files`);  // 100 at 0.2.6 (looks + lip sync), 0.6 MB
 });
 
 test("bin entry points at a shipped file", () => {

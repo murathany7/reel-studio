@@ -4,6 +4,51 @@ The memory of this repo. Read it first, update it last.
 
 ## Now
 
+- 2026-12-24: **Anonymous usage counts, on by default** (0.3.0; the person's call: "on by default since its early
+  stage", to be revisited once it gains traction). Client `core/lib/usage.mjs` (init, update, first_render, export), server `usage/`
+  (Python standard library + SQLite, no IPs), its own service on the maintainer's server, separate from every other app there.
+  **Live since 2026-12-24** at `https://reelstudio.murathanyildirim.com` (HTTPS renews itself). Test events were removed, so it starts at 0.
+  Real counts start with the next release. Report: `usage/README.md`, or `check-metrics`.
+- 2026-12-24: **Optional posting and a "set it up for me" setup** (0.3.0). `social/`: Buffer (one sign-in through its
+  MCP server, no key: asked for on 2026-12-24, "at most the ai should ask for sign in"; 10 networks) was the default at first because direct APIs need a developer app and often a review; direct connectors for Instagram, Facebook,
+  TikTok (inbox only: unaudited apps can't post publicly), YouTube, LinkedIn (own profile), X. Threads has no direct one: it only takes a
+  public video URL. Own keys and apps go on a local page (`connect --page`); everything is stored outside the project; `post` prints a preview and a
+  code, `--confirm <code>` posts exactly that; `published.json` is written before the irreversible call. Skills:
+  `post-social` (new), `setup` (rewritten: decides the install itself). **Default changed the same day** ("people dont want to sign up to stuff they dont know"): a posting connector they already have → their
+  own logged-in browser → file and caption by hand; Buffer only if they use it. All features stay. Checked: no network has its own
+  posting connector in Claude's directory (TikTok's is ads, LinkedIn's is jobs). **Not tried on a real account of any network, browser way included.**
+  "Rebrand" (2026-12-24) meant the README, pages and how it is used: **the name stays Reel Studio**. README and `docs/index.html` now speak to
+  marketers; technical parts are in `docs/advanced.md`; all features stay; `make-video` has *Several at once*. LinkedIn's version header (`202611`) must move on before November 2027.
+- 2026-12-24: **Four ideas borrowed from HyperFrames** (v0.10.66, Apache-2.0; our own code and wording; in 0.3.0;
+  tested, see below). (1) **Sound effects**: `scripts/sfx.mjs` (Openverse, CC0; source,
+  licence and hit time per file), `Studio.sfx(name, t)`, `render.mjs sfx`, `"sfx"` in `cues.json`; answers most of #8.
+  (2) `make-video/motion.md` and `sound.md`. (3) **Speed ramps**: `Studio.video(el, { from, speed, duration })`, a closed
+  form of `t`. (4) **Checks**: `text-qa` reading time and covered faces (macOS Vision; other systems say "not checked"),
+  `qa-video.sh` `cuts.jpg` and `phone_sheet.jpg`. Tests: `test/quality.test.mjs`. Not tried yet: a real Openverse
+  download (tested against a stand-in server; live search works), a real person's face (tested on a drawn one), any of
+  it in a real production, Linux. Skipped from HyperFrames: path-traced Three.js (75x raster time; we have Cycles),
+  mascot-rig, remake-a-video (paid), HeyGen avatars.
+  **First trial, REEL-008** (checks only): rain hid all 8 cuts from the cut sheet, so cuts now come from
+  `scripts/qa_cuts.py` (27x48 frames); zone checks allow 8 px of glyph overhang. Real findings: chips 32 px and gone
+  too fast, lane labels 24 px, the same glitch on all 8 cuts, no product in the first bar. **Version 2
+  made** (README §8, `composition/v2.html`): approved by Murathan 2026-12-24 ("Approve it"), now the final cut. Version 1 is kept.
+  The kit gained `Studio.sfx` `length`, and a riser (`lead: "all"`) now lands its loudest moment, not its first sound.
+- 2026-12-13: **`main` merged into `desk`** (commit 2cc0d90). Uncommitted desk work kept; conflicts resolved
+  toward `main` where it decided later (README GIF stays removed, main's README text), your collapsed install
+  block and make-video's *Show it simply* kept. Backup: `git stash list` (stash "desk uncommitted work before merging
+  main"). **Rive fix on `desk` only** (c65140f): since @rive-app 2.43.1 an artboard carries state from the frames it
+  drew, so `--workers 2` ≠ `--workers 1` by one anti-aliasing level; `engines/rive.js` now builds a fresh artboard
+  every frame. The released 0.2.8 (Rive 2.50) still has the bug; CI can't see it (the Rive test needs
+  `examples/reel-layer/assets/vehicles.riv`, not in git). Codex/Copilot manifests set to 0.2.8 on `desk`.
+- 2026-12-13: **0.2.8 released** (npm, PyPI, GHCR, Homebrew, GitHub Release; PRs #17 Dependabot, #18). From
+  peers' tooling (HyperFrames' `lint`, agent-friendly CLIs): `reel-studio lint` (`scripts/lint.mjs`: hidden clocks,
+  unseeded randomness, CSS motion, autoplay, network assets, missing Studio.setup/runtime/#stage; `--json`,
+  `// lint-ignore`), `reel-studio doctor` (`scripts/doctor.sh`), `CHANGELOG.md` (leads the GitHub Release notes; a
+  test keeps it in step with the version), `CODE_OF_CONDUCT.md`. **Encoder fix:** x264 frame threads made the MP4
+  depend on frame arrival timing (ffmpeg 9, macOS: `--workers 4` ≠ `--workers 1` with identical frames); now
+  `sliced-threads=1:threads=4`, same bytes on any core count, ~2% larger; macOS CI run passes. Homebrew's style
+  limit is now 118 columns. Merged into `desk` too. Ideas not done:
+  a catalog of reusable blocks (`reel-studio add`), `render`/`still` in the CLI.
 - 2026-11-08: **layout QA** (`node core/render.mjs layout-qa <comp> <qa_dir>`, `core/lib/qa-layout.mjs`): every 0.25 s
   the live DOM is checked for text cut off by an `overflow` box or the stage, words split across lines, short text
   that wraps, text over text or over the logo, things outside their `.safe` / `.safe-organic` box, broken images and
@@ -11,6 +56,19 @@ The memory of this repo. Read it first, update it last.
   passed `qa-video.sh` in two real reels (a class clash overlapping checkout rows, a tile label cut off, an end-card
   headline over the logo). Complements `text-qa` (size, contrast, hook, Reels UI). `test/fixtures/layout-broken.html`
   plants each bug. Tested on macOS only.
+- 2026-11-06: **Metrics** (08:03 UTC): GitHub traffic jumped: 211 unique cloners (+141) and 75 unique visitors
+  (+67) over 14 d, 404 views; new referrers murathanyildirim.com (8/2), Microsoft Teams, pypi.org, Brave, t.co; top
+  is still github.com (39/10). Stars still 5, release downloads 12. PyPI 458/week (now indexed), 61 last day. npm
+  unchanged at 1,311/week: npm's stats API hasn't posted 2026-11-05 yet. Tap 21 unique cloners. Both registries on 0.2.7.
+- 2026-11-05: **AI footage, own models (exploring, nothing in the repo yet):** plan = open models (Wan 2.2, FLUX.1-schnell)
+  in ComfyUI on a rented RunPod GPU, `scripts/genvideo.mjs` saving clips as plates + a record (prompt, seed, cost);
+  Mac for drafts, cloud for finals; only the impossible shot (e.g. dog → person morph) is generated. Local benchmark
+  done (see *Learnings*); setup lives outside the repo in `~/ai-video` (MLX-Video from GitHub Blaizzy/mlx-video,
+  not the PyPI package of that name). Next: RunPod account (the person's), then the generator script.
+- 2026-11-05: **Metrics** (re-checked 11:55 UTC, unchanged at 13:15): npm 1,311/week (+410 since this morning; npm's daily count has
+  caught up, still mostly publish-burst mirrors), PyPI 179 last day (weekly still 0/n/a: pypistats lag). GitHub 5
+  stars, 70 unique cloners and 8 unique visitors (14 d), top referrer github.com (14/5); 12 release downloads; tap 14
+  unique cloners. npm and PyPI are on 0.2.7 (tag `v0.2.7`); this `desk` branch's `package.json` still says 0.2.5.
 - 2026-11-04: **0.2.7 released** (bump on `main` → Release workflow): ships the marketer-first skills
   (`make-video`, `new-brand`, `setup`), `scripts/voice.py` (free local AI voice), the `render.mjs` 12M bitrate cap and
   the desk's `launch.json` entry from `init-project.sh`. Tests pass locally (the `init` test needs `rsync` installed).
@@ -43,6 +101,21 @@ The memory of this repo. Read it first, update it last.
   and "replace the copy". Stretched to 15 s with no real product, that reads as a template, and 4 of the 7 starters
   are GSAP + DOM, so the pieces all felt like one engine. REEL-008 (good) had the real tray CAD as its hero.
   Lesson: a look is a treatment, not a layout; the real product (CAD, capture, photo) stays the hero.
+
+- 2026-11-04: **storyboards shown simply**: `make-video` §1 now gives the chat a short plain version for approval
+  (look + style frame, hooks, beats as sentences, length/format/sound, only the choices that need the person); the
+  full spec stays in the README and is shown on request. Open ideas drafted as GitHub issues (not filed yet): taste
+  review, beats on real music, automatic life for talking characters, canvas text QA, stateful-engine determinism check.
+- 2026-11-04: **Codex and Copilot plugins**, next to the Claude Code one, all from this repo and the same
+  `.agents/skills/`. Codex: `.codex-plugin/plugin.json` + marketplace `.agents/plugins/marketplace.json`
+  (`codex plugin marketplace add murathany7/reel-studio`, `codex plugin add reel-studio@reel-studio`). Codex skips a
+  local source at the marketplace root, and drops symlinks when it copies a plugin, so the entry clones the repo by
+  URL. Tested with codex-cli 0.133 in a throwaway `CODEX_HOME`: the repo's marketplace lists the plugin, and an
+  install from a local git copy cached the manifest and all skills; the real URL install only works once this is on
+  `main`. Copilot CLI: `.github/plugin/plugin.json` + `marketplace.json` (`copilot plugin install
+  murathany7/reel-studio`), built from GitHub's CLI plugin reference; not tested (no `copilot` CLI here). `bump.sh`
+  and `test/repo.test.mjs` cover all three manifests. `setup` runs `npx reel-studio@latest init` when a Codex or
+  Copilot plugin user has no kit in the project yet. Codex's own directory (OpenAI-curated) needs a submission.
 - 2026-11-04: **the desk opens from the chat**, for people who aren't technical. `init-project.sh` adds a `desk`
   entry to the project's `.claude/launch.json` (merged into an existing one, never duplicated); `review-desk` opens
   it with `preview_start` in the Claude desktop app's browser pane (elsewhere it starts the server and gives the link)
@@ -73,17 +146,6 @@ The memory of this repo. Read it first, update it last.
   paid-only zone (REEL-001 not changed). Zones are tested on the glyphs' own pixels, not the font's line box (which
   reaches above the letters and flagged headlines set exactly on the safe line). Canvas text (Pixi, Three, Rive) is
   not measured.
-- 2026-11-04: **REEL-003 QA pass 2** (yuppo): fixed what the new checks found and re-rendered video and cover: hook
-  on screen from frame 0 (frame 0 was blank), label greys #8F8F8F → #5C5C5C and 24–28 → 30–34 px, "Up 06:45" ink on
-  orange, hour labels inside the ring, tags clamped off the side rails, last headline 84 px. Text QA has no ❌ (11 small
-  labels warn), video QA ✅. Approved in chat ("Approve"): delivered again, silent cut.
-- 2026-11-04: **motion blur** in the renderer (idea from product-launch-motion, after a benchmark of similar tools):
-  `--motion-blur N [--shutter 0.5]` or `Studio.setup({ motionBlur: true | { samples, shutter } })`. Each frame is
-  N screenshots at t … t + shutter/fps, averaged in linear light by `core/lib/blend.mjs` (own PNG decode/encode,
-  no dependency; matches ffmpeg's decode of Chrome PNGs byte for byte), one worker thread per render page.
-  Deterministic (same md5 twice). Costs about N× render time (reel-layer 8 s: 7.8 s sharp, 59 s at 8 samples;
-  blending on the main thread had made it 107 s). 8 samples still shows steps on the fastest pushes (≈200 px/frame); 16 is smoother. Tests:
-  `test/blend.test.mjs`, a blur case in `test/render.test.mjs`. Not yet turned on in any production.
 - 2026-11-04: **REEL-008** (bike-logger, neon-noir) approved in chat ("Approve, own music"), produced, QA passed in 9:16 and
   4:5, final cut approved ("Approve final cut"): delivered. Not posted yet. Style frames: the real tray CAD as
   neon edges over dark faces works well; amber neon on headlines softens the glyphs, so the glow stays light (`spread` ≈ 0.2).
@@ -99,6 +161,13 @@ The memory of this repo. Read it first, update it last.
   storyboard, and compositions start from a look's starter, never from an earlier production. Brand READMEs have a
   *Look range* (signature, fits, ask first, never); earlier productions are recorded as `signature`.
   `test/looks.test.mjs`: every starter deterministic, no two looks alike. Contact sheet `docs/media/looks.jpg`.
+- 2026-11-04: **motion blur** in the renderer (idea from product-launch-motion, after a benchmark of similar tools):
+  `--motion-blur N [--shutter 0.5]` or `Studio.setup({ motionBlur: true | { samples, shutter } })`. Each frame is
+  N screenshots at t … t + shutter/fps, averaged in linear light by `core/lib/blend.mjs` (own PNG decode/encode,
+  no dependency; matches ffmpeg's decode of Chrome PNGs byte for byte), one worker thread per render page.
+  Deterministic (same md5 twice). Costs about N× render time (reel-layer 8 s: 7.8 s sharp, 59 s at 8 samples;
+  blending on the main thread had made it 107 s). 8 samples still shows steps on the fastest pushes (≈200 px/frame); 16 is smoother. Tests:
+  `test/blend.test.mjs`, a blur case in `test/render.test.mjs`. Not yet turned on in any production.
 - 2026-11-04: **Codex and Copilot support, same repo**. `AGENTS.md` is now the instructions file
   (`CLAUDE.md` is `@AGENTS.md` plus a Claude-only note); the skills moved to `.agents/skills/` (Codex and Copilot read
   it; `.claude/skills` is a symlink; the plugin points there). `init` adds `AGENTS.md`, `.agents/skills/` and links
@@ -108,6 +177,17 @@ The memory of this repo. Read it first, update it last.
   production (`review.json` → `codex.session`). Tested with a fake codex only: local codex-cli 0.133 is too old for
   the account's default model, so no real Codex run yet. Copilot has no headless desk runner (it uses the files or
   the MCP server).
+- 2026-11-04: **REEL-007** (bike-logger, 5 min "how it works" explainer, 16:9) approved in chat ("silent first"),
+  produced, QA passed and the final cut approved (delivered): one chapter per part (Pi, GPS, BNO085, Hall, ultrasonic, cameras, box, one timeline),
+  real CAD parts in Three.js, SVG diagrams of how each part measures, a live strip that gains a lane per chapter
+  and becomes the replay. Music is our own synth bed. Voiceover script is in its README; needs ElevenLabs (`/mcp`).
+- 2026-11-04: **metrics** (14:24 UTC): npm 901/week (635 yesterday, mostly the 0.2.5 publish burst: mirrors and
+  bots), PyPI 218 last day (first indexed day; week still 0), 4 stars (+3), 8 unique visitors / 70 unique cloners in
+  14 days, top referrer github.com (14 views / 5 uniques), 8 release downloads, tap 14 unique cloners. Registries
+  are on 0.2.5, matching `main` (the `desk` branch's package.json still says 0.2.3).
+  Re-checked 20:52 UTC: 5 stars (+1), 1 open issue (new), 9 release downloads; npm and PyPI now on 0.2.6, ahead
+  of `desk` (0.2.5) and local `main` (0.2.3, not fetched). Claude plugin installs are not measurable.
+  Re-checked 22:15 UTC (not saved, third run today): unchanged except 2 open issues (+1: #8, free sound effects).
 - 2026-11-04: **release workflow back** (`release.yml`, `ci.yml` callable again). Each target (npm, PyPI, GHCR,
   GitHub Release) is checked on its own and skipped when it already has the version, so reruns and hand releases mix;
   GitHub Release and Homebrew run when npm/PyPI were published now *or* earlier, and build their own files. npm and
@@ -122,6 +202,10 @@ The memory of this repo. Read it first, update it last.
   page's first seek, then never calls back again. `Studio.video()` took that as "new frame painted". It now only
   accepts a frame that can be the target's; otherwise the 250 ms fallback (which every later seek always used). Demo
   stills byte-identical to before; render tests pass on macOS.
+- 2026-11-03: **metrics** (second snapshot today): npm 266 downloads, all since the 0.2.1 publish (mostly mirrors/bots);
+  PyPI n/a (not indexed yet). Both registries at 0.2.4, matching `main` (the `desk` branch still says 0.2.3).
+  GitHub: 1 star, 4 unique visitors and 15 unique cloners in 14 days, top referrer npmjs.com (1), 5 release downloads.
+  Homebrew tap: no traffic yet.
 - 2026-11-03: **0.2.4 released by hand** (desk merged into `main` as `2ef2ff8`, then formula `3189519`; CI green):
   npm, PyPI, Homebrew tap (`e07134c`), GitHub Release v0.2.4 (npm tgz + wheel + sdist). `npx` and `uvx` installs of
   0.2.4 tested (`init` copies `desk/`). GHCR `0.2.4` and `latest` pushed by hand (amd64 + arm64,
@@ -220,7 +304,6 @@ The memory of this repo. Read it first, update it last.
 
 | Brand | Folder | State | Open questions |
 |---|---|---|---|
-| Yuppo | `brands/yuppo/` (gitignored: company assets, commercial font) | Ready 2026-11-03, moved from `../marketing-reels-skill/brand/` (full kit in `kit/`); check card `check.html` renders with Pangea Afrikan, Inter and Po | Pangea Afrikan ad licence (paid pieces use Inter Tight meanwhile)? Verified user count and store rating? ElevenLabs MCP needs `/mcp` auth for VO. Talking Po (REEL-006's provisional mouth, awaiting design sign-off): `LipSync.mountMouth(el, { cx: 0.512, cy: 0.502, w: 0.15, aspect: 893 / 1000, shapes: LipSync.mouthSet({ ink: "#272727", cover: "#FF8133", tongue: "#F6A28E" }) })` over `po-baby.png`; copy into the brand README's *Mascot* when the folder is here. Other open questions: `../marketing-reels-skill/STATUS.md` |
 | Bike Logger | `brands/bike-logger/` | Ready; check card `check.html` renders with the site's fonts and colours | Price, kit contents and skill level for the kit? Is the project licensed publicly (`../bikelog/BENCHMARK_OPENBIKESENSOR.md` says not yet) — until it is, no piece can say "open source"? A voice for VO pieces? Copy Archivo + Plex Mono into `assets/fonts/` so renders work offline? |
 
 ## Productions
@@ -228,10 +311,9 @@ The memory of this repo. Read it first, update it last.
 | ID | Brand | Title | Status | Export |
 |---|---|---|---|---|
 | REEL-001 | bike-logger | Robotics starter kit (silent, 28 s) | delivered (v2); copy revision A in the desk for approval | `productions/bike-logger/REEL-001-kit/export/REEL-001-kit-en.mp4` (still v2) |
-| REEL-003 | yuppo | One wake-up time, the whole day planned (Three.js day dial + GSAP, silent, 15 s) | QA passed, silent cut (VO + music pending ElevenLabs auth) | `productions/yuppo/REEL-003-one-wake-up/export/REEL-003-one-wake-up-en.mp4` |
-| REEL-004 | yuppo | 3 a.m. question? Ask Po (Pixi night sky + Lottie Po + GSAP, silent, 16 s) | QA passed, silent cut (VO + music pending) | `productions/yuppo/REEL-004-ask-po-3am/export/REEL-004-ask-po-3am-en.mp4` |
-| REEL-005 | yuppo | What Star parents get, 7-day trial ad (Blender physics plate + GSAP, silent, 14 s) | QA passed, silent cut (music + SFX pending) | `productions/yuppo/REEL-005-star-trial/export/REEL-005-star-trial-en.mp4` |
 | REEL-002 | bike-logger | Engines sampler: Three.js tray, Blender camera housing, Pixi sensor streams (silent, 14.8 s) | QA passed, draft for review | `productions/bike-logger/REEL-002-engines/export/REEL-002-engines-en.mp4` |
+| REEL-006 | bike-logger | One sensor per beat (Three.js real CAD + Pixi lanes, beat cuts, music, 15 s, 9:16 + 4:5) | QA passed (9:16 + 4:5), ready for review; music is our own synthetic loop | `productions/bike-logger/REEL-006-sensor-beats/export/REEL-006-sensor-beats-en-9x16.mp4` (and `-4x5.mp4`) |
+| REEL-007 | bike-logger | How it works: 5 min explainer, one chapter per part (Three.js real CAD + SVG diagrams + Pixi live strip and replay, 16:9, music, on-screen narration) | delivered (silent cut, approved 2026-11-04); VO version waits on ElevenLabs auth | `productions/bike-logger/REEL-007-how-it-works/export/REEL-007-how-it-works-en.mp4` |
 | REEL-014 | bike-logger | Says it: REEL-008's visuals + AI voice, captions, a cut every second (test of the hit rules, 18 s) | test render, not approved for posting; AI voice to disclose or replace with the maker's | `productions/bike-logger/REEL-014-says-it/export/REEL-014-says-it-en.mp4` |
 | REEL-008 | bike-logger | Night signal: boot sequence of the five sensors, first piece in `looks/neon-noir` (Three.js CAD as neon edges + HUD, music, 16.9 s, 9:16 + 4:5) | delivered (final cut approved 2026-11-04); music and SFX are our own synth | `productions/bike-logger/REEL-008-night-signal/export/REEL-008-night-signal-en-9x16.mp4` (and `-4x5.mp4`) |
 
@@ -253,7 +335,6 @@ The memory of this repo. Read it first, update it last.
 
 ## Decisions
 
-- 2026-11-03: Yuppo moved here as `brands/yuppo/`; its brand and productions are gitignored because this repo is public. Yuppo IDs continue after the old repo's (next: REEL-003).
 
 - 2026-11-02: one renderer, many engines on one clock, instead of one engine per style or a framework like
   Remotion (keeps plain HTML, no licence, keeps the existing QA). Revisit if rendering needs to run in parallel or in the cloud.
@@ -285,6 +366,11 @@ The memory of this repo. Read it first, update it last.
 
 ## Learnings
 
+- **Wan 2.2 TI2V-5B on this Mac (2026-11-05, M5 Pro 24 GB, MLX-Video, bf16):** 704×1280, 41 frames (1.7 s): 10 steps
+  7.5 min (draft: blown colours, smeared legs), 40 steps 18.7 min (usable: natural colour, ears, shadow; some leg
+  smear). 22 s per step; T5 ~50 s; VAE decode ~173 s. Peak footprint ~32 GB, so it swaps: try `--tiling` and a
+  quantized transformer. Download 34 GB (Xet: files stay 0 bytes until the end), converted 23 GB; conversion needs
+  `torch` and took 22 min. A 5 s shot would be roughly an hour at 40 steps: Mac for drafts, cloud for finals.
 - **beats.mjs and a quiet first bar (2026-11-04, REEL-008):** with no kick in bar 1, it found the right tempo (128 BPM) but
   put beat 1 a beat late (0.464 s) even with `--downbeat 0`. For music we generate, write the grid from the generator.
 - **Looks (2026-11-04):** `Studio.transition` owns visibility only: a layer also hidden with `gsap.set(…, { autoAlpha: 0 })`
@@ -293,6 +379,15 @@ The memory of this repo. Read it first, update it last.
   Photoreal: glossy faces at grazing camera angles reflect the studio environment and turn white; keep the camera
   higher. Lathe geometry + `anisotropy` shows facet bands (no tangents). CSS `padding: 14%` is a share of the *width*,
   so safe-zone insets go on an absolutely positioned child. `gsap.utils.random` is unseeded: use `Studio.random`.
+- **SVG classes share the page's CSS (2026-11-04, REEL-007):** a right-aligned SVG label class named `end` picked up
+  the end card's `.end { visibility: hidden }`, so every right-aligned label vanished without an error. Give SVG
+  text utility classes names no layout block uses (REEL-007 uses `rt`).
+- **Long pieces render fine (2026-11-04, REEL-007):** 300 s at 1920×1080, 9 000 frames, 4 workers: ~8 min on this
+  Mac. The QA script's "frozen" and "black" flags fire on deliberate reading holds and on hard cuts to an empty
+  frame; check each one against the timeline before changing anything.
+- **Downbeats need an accent (2026-11-03, REEL-006):** `beats.mjs` picks the bar start by low-end energy; on a track
+  where every kick is equally loud it put bar starts one beat late. Check `downbeats` against the music, and pass
+  `--downbeat <s>` when the bar start is known (our own tracks: 0).
 - **Frames depended on the frame before (2026-11-03):** Chrome reuses raster from the previous frame, so a frame
   rendered right after its neighbour differed (SVG edges, up to 48 levels) from the same frame rendered alone: video
   frames didn't match stills, and parallel workers didn't match one worker. The runtime now forces a fresh paint per

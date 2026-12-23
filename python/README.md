@@ -9,38 +9,38 @@
   <a href="https://github.com/murathany7/reel-studio"><img src="https://img.shields.io/badge/Claude%20Code-plugin-8b93a1" alt="Claude Code plugin"></a>
 </p>
 
-<p align="center"><b>Agency-quality reels, ads and posts, made by Claude Code.</b><br>
-Open source and free. Your Claude subscription does the rest.<br>
-No editor, no timeline, no per-video fees. Every frame is code you own.</p>
+<p align="center"><b>Say what you want to promote. Get a finished reel.</b><br>
+Reels, ads and posts for your brand, made by the AI assistant you already use. No editing, no templates.</p>
 
-<p align="center"><sub><b>Bike Logger</b> robotics kit reel: 28 s, made by an agent from the product's own live 3D site.<br>
+<p align="center"><sub><b>Bike Logger</b> robotics kit reel: 28 s, made from the product's own website.<br>
 Watch it: <a href="https://github.com/murathany7/reel-studio/releases/latest">Releases</a></sub></p>
 
 ---
 
-## Quick start
+## Start with one message
 
-```bash
-pipx install reel-studio      # or: uv tool install reel-studio
-reel-studio init              # copy the kit and skills here and install the renderer
+Open an empty folder in Claude Code, Codex or GitHub Copilot and send this, with your own website:
+
+```text
+Set up https://github.com/murathany7/reel-studio for me. My website is https://my-product.com
 ```
 
-Or without installing anything: `uvx reel-studio init`.
+Or install it yourself: `pipx install reel-studio && reel-studio init` (without installing: `uvx reel-studio init`). It needs **Node 18+,
+Google Chrome and ffmpeg**.
 
-The renderer runs on Node, so you also need **Node 18+, Google Chrome and ffmpeg**. Blender is optional, for 3D plates.
-Then open the folder in Claude Code and ask:
+Then just ask:
 
-> *Add my product as a new brand: https://my-product.com* → facts, colours, fonts, voice, rules
+> *"Make a 15-second reel about our new feature"* → a few ideas, a storyboard, then the finished video
 >
-> *Make a 15 s reel for &lt;brand&gt; about &lt;feature&gt;* → brief and storyboard, then the video once you approve
+> *"Plan three posts for next week"* → three different ideas with days, to approve in one go
+>
+> *"Make it punchier"* → a new version
 
-## How it works
+Nothing is made before you approve the storyboard, and every video is checked frame by frame. How it works inside:
+[Advanced](https://github.com/murathany7/reel-studio/blob/main/docs/advanced.md).
 
-<p align="center"><img src="https://raw.githubusercontent.com/murathany7/reel-studio/main/docs/media/pipeline.svg" width="860" alt="Brief → Storyboard → You approve → HTML on one clock → Frame QA → MP4"></p>
-
-Claude Code writes a brief and a storyboard, waits for your yes, builds the piece as an HTML page, renders every
-frame in headless Chrome, checks them, and delivers a folder with the video and how it was made.
-Every frame is a pure function of time, so two renders are identical.
+Reel Studio counts installs and finished videos anonymously, never your brand, files, text or videos. Turn it off: `reel-studio usage off`.
+[What is sent](https://github.com/murathany7/reel-studio/blob/main/usage/README.md).
 
 ## Example: Bike Logger
 
@@ -76,7 +76,7 @@ Mix them freely in one piece.
 
 This package ships the same kit as `npx reel-studio init`. Also available as a Claude Code plugin
 (`/plugin marketplace add murathany7/reel-studio`), on Homebrew and as a Docker image:
-see the [install guide](https://github.com/murathany7/reel-studio#install).
+see the [install guide](https://github.com/murathany7/reel-studio/blob/main/docs/advanced.md#install).
 
 ---
 

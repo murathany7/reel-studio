@@ -1,0 +1,120 @@
+{
+  "relay": [
+    {
+      "file": "relay-1.wav",
+      "seconds": 0.189,
+      "hit": 0.075,
+      "peak": 0.06,
+      "title": "A relay switch being activated.",
+      "creator": "bassmosphere",
+      "license": "cc0",
+      "source": "https://freesound.org/people/bassmosphere/sounds/384698",
+      "download": "https://cdn.freesound.org/previews/384/384698_1067129-hq.mp3",
+      "attribution": "\"A relay switch being activated.\" by bassmosphere is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "28fe0ea82f6c62eb"
+    }
+  ],
+  "shutter": [
+    {
+      "file": "shutter-1.wav",
+      "seconds": 0.295,
+      "hit": 0.105,
+      "peak": 0.1,
+      "title": "Camera Shutter",
+      "creator": "roachpowder",
+      "license": "cc0",
+      "source": "https://freesound.org/people/roachpowder/sounds/170229",
+      "download": "https://cdn.freesound.org/previews/170/170229_3133582-hq.mp3",
+      "attribution": "\"Camera Shutter\" by roachpowder is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "1dbe36faa73f715f"
+    }
+  ],
+  "freewheel": [
+    {
+      "file": "freewheel-1.wav",
+      "seconds": 0.861,
+      "hit": 0.005,
+      "peak": 0.4,
+      "title": "Bike freewheel",
+      "creator": "Ian_G",
+      "license": "cc0",
+      "source": "https://freesound.org/people/Ian_G/sounds/547410",
+      "download": "https://cdn.freesound.org/previews/547/547410_7593167-hq.mp3",
+      "attribution": "\"Bike freewheel\" by Ian_G is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "1488062d6e2d8d86"
+    }
+  ],
+  "sonar": [
+    {
+      "file": "sonar-1.wav",
+      "seconds": 3.694,
+      "hit": 0.01,
+      "peak": 0.26,
+      "title": "Submarine sonar ping",
+      "creator": "therealdeevee",
+      "license": "cc0",
+      "source": "https://freesound.org/people/therealdeevee/sounds/653896",
+      "download": "https://cdn.freesound.org/previews/653/653896_14374430-hq.mp3",
+      "attribution": "\"Submarine sonar ping\" by therealdeevee is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "7846a645d7c43344"
+    }
+  ],
+  "static": [
+    {
+      "file": "static-1.wav",
+      "seconds": 0.36,
+      "hit": 0.015,
+      "peak": 0.1,
+      "title": "static_glitch.aif",
+      "creator": "mattwasser",
+      "license": "cc0",
+      "source": "https://freesound.org/people/mattwasser/sounds/58931",
+      "download": "https://cdn.freesound.org/previews/58/58931_593503-hq.mp3",
+      "attribution": "\"static_glitch.aif\" by mattwasser is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "418b8210d2631c9d"
+    },
+    {
+      "file": "static-2.wav",
+      "seconds": 0.4,
+      "hit": 0.045,
+      "peak": 0.04,
+      "title": "interference2.aif",
+      "creator": "mattwasser",
+      "license": "cc0",
+      "source": "https://freesound.org/people/mattwasser/sounds/58930",
+      "download": "https://cdn.freesound.org/previews/58/58930_593503-hq.mp3",
+      "attribution": "\"interference2.aif\" by mattwasser is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "ca273bd4d3096f44"
+    }
+  ],
+  "riser": [
+    {
+      "file": "riser-1.wav",
+      "seconds": 1.091,
+      "hit": 0.915,
+      "peak": 0.98,
+      "title": "Energy Riser 3",
+      "creator": "magnuswaker",
+      "license": "cc0",
+      "source": "https://freesound.org/people/magnuswaker/sounds/531729",
+      "download": "https://cdn.freesound.org/previews/531/531729_11537497-hq.mp3",
+      "attribution": "\"Energy Riser 3\" by magnuswaker is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "c9cdda88f81dda50"
+    }
+  ],
+  "boom": [
+    {
+      "file": "boom-1.wav",
+      "seconds": 1.623,
+      "hit": 0.005,
+      "peak": 1,
+      "title": "Boom.wav",
+      "creator": "breo2012",
+      "license": "cc0",
+      "source": "https://freesound.org/people/breo2012/sounds/269099",
+      "download": "https://cdn.freesound.org/previews/269/269099_5021819-hq.mp3",
+      "attribution": "\"Boom.wav\" by breo2012 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+      "sha1": "f32add3c0447b9e1"
+    }
+  ]
+}

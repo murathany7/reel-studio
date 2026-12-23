@@ -1,0 +1,14 @@
+{
+  "name": "reel-studio",
+  "owner": { "name": "Murathan Yıldırım" },
+  "metadata": { "description": "Reel Studio: say what you want to promote, get a finished reel." },
+  "plugins": [
+    {
+      "name": "reel-studio",
+      "source": "./",
+      "description": "Say what you want to promote, get a finished reel. Reels, ads and posts for your brand. Free and open source.",
+      "category": "media",
+      "tags": ["video", "marketing", "reels", "ads", "motion-graphics", "threejs"]
+    }
+  ]
+}

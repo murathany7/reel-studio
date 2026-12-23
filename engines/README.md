@@ -10,12 +10,12 @@ That is what makes every frame deterministic and checkable, whatever drew it.
 | Moving text, app UI demos, ad layouts, end cards | **HTML/CSS + GSAP** | built into `core/lib/runtime.js` (`Studio.tl`) | ✅ tested |
 | Flat 2D cartoon character drawn in code | **SVG rig + GSAP** | `svg-rig.js` (`idle`, `blink`, `talk`, `lipsync`, `wave`, `hop`) | ✅ tested |
 | A character that speaks a voiceover (SVG rig, mascot PNG, Three.js, Blender) | **Lip sync** (Rhubarb Lip Sync) | `lipsync.js`, `blender/lipsync.py`, `scripts/lipsync.sh` | ✅ tested |
-| 2D animation from a designer (After Effects) | **Lottie** | `Studio.lottie(el, path)` in the runtime | ✅ ported from the Yuppo renderer |
+| 2D animation from a designer (After Effects) | **Lottie** | `Studio.lottie(el, path)` in the runtime | ✅ tested |
 | 2D character with states, from Rive | **Rive** | `rive.js` (`riveLayer`: timeline or state machine with timed inputs) | ✅ tested with Rive's public `vehicles.riv` |
 | Particles, confetti, many sprites, 2D game-like motion | **Pixi.js v8** | `pixi.js` (`pixiLayer`) | ✅ tested |
 | 3D product, CAD, camera moves, 3D cartoon (toon + outline) | **Three.js** | `three.js` (`threeLayer`, `toon`, `outline`) | ✅ tested |
 | High-end 3D cartoon, real lighting, physics, simulations | **Blender** (headless, Python) | `blender/render.sh` + a scene script → MP4 plate | ✅ tested (Blender 5.2, Eevee) |
-| A live website or web app you own (its own 3D scene, UI) | **Page capture** | `capture.mjs` → PNG sequence → MP4 plate | ✅ used for the Bike Logger reel |
+| A live website or web app you own (its own 3D scene, UI) | **Page capture** | `capture.mjs` → PNG sequence → MP4 plate | ✅ used in a real reel |
 | Real-looking footage | AI video generation or stock, as a plate | `Studio.video(el)` | Footage only. Never shows product facts; check the brand's compliance |
 | Transitions between layers with pixels (dissolve, ripple, zoom blur, glitch, pixelate) | **WebGL shaders** | `gl-transitions.js` (`glTransition`) | ✅ tested |
 
@@ -33,7 +33,7 @@ whisper timings), `Studio.beats` / `bar` / `beat` / `snap` / `beatPhase` (cut on
   They can be stacked freely (`<div class="layer">` per engine) and all share the GSAP timeline for cuts and fades.
 - **Plates** are rendered first, then shown as a `<video>` layer with `Studio.video(el, { start })`: Blender,
   page capture, footage. In a render, the renderer decodes each plate to PNG frames with ffmpeg once (cached) and
-  shows frame `floor((t - start) × plate fps)` in an `<img>` styled like the video, so Chrome never decodes video:
+  shows frame `floor((t - start) × plate fps)` (or where a speed ramp puts it) in an `<img>` styled like the video, so Chrome never decodes video:
   colours are ffmpeg's and nothing can race a seek. Give a plate a size in CSS (it is a layer). Previews and the desk
   still play the `<video>`; there `-g 1` (every frame a keyframe) keeps seeking frame-exact.
 

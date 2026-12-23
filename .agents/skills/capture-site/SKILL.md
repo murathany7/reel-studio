@@ -35,5 +35,5 @@ looks like a screen recording.
 The capture replaces `performance.now`, `Date.now` and `requestAnimationFrame` with a virtual clock. Pages that
 animate with CSS transitions or `setTimeout` will not be frame-exact: hide those parts or drive them yourself.
 
-Worked example: `productions/bike-logger/REEL-001-kit/capture/drive.mjs` (shot table, scroll mapping, hidden
+Worked example, in the kit's repo: `productions/bike-logger/REEL-001-kit/capture/drive.mjs` (shot table, scroll mapping, hidden
 captions, settling the camera).

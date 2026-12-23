@@ -14,7 +14,7 @@
  *
  * Then: ffmpeg -framerate 30 -i <out_dir>/f_%05d.png -c:v libx264 -crf 12 -pix_fmt yuv420p -g 1 plate.mp4
  * (-g 1 = every frame a keyframe, so the composition can seek it exactly).
- * Worked example: productions/bike-logger/REEL-001-kit/capture/drive.mjs.
+ * Worked example (in the kit's repo): productions/bike-logger/REEL-001-kit/capture/drive.mjs.
  */
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
@@ -39,7 +39,7 @@ if (!duration) { console.error("--duration is required"); process.exit(2); }
 const drive = opt("drive") ? await import(pathToFileURL(path.resolve(opt("drive")))) : {};
 
 await mkdir(out, { recursive: true });
-// GPU compositing on, as in the original Bike Logger capture. If the captured page plays <video>, add
+// GPU compositing on, as in the first capture made with this. If the captured page plays <video>, add
 // --disable-gpu-compositing (as core/render.mjs does) or its video comes out ~10 levels too bright.
 const browser = await chromium.launch({
   executablePath: CHROME,

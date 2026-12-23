@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Studio</title>
+<meta name="description" content="Say what you want to promote and get a finished reel. Made by the AI assistant you already use: Claude Code, Codex or Copilot. Free and open source.">
+<meta property="og:title" content="Reel Studio">
+<meta property="og:description" content="Say what you want to promote. Get a finished reel.">
+<meta property="og:image" content="media/bike-logger-strip.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+  /* Trick 1: a typed custom property, so the border's gradient angle can animate */
+  @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+  :root {
+    color-scheme: dark;
+    --bg: #0e1014; --panel: #14171c; --raise: #1c2027; --line: #2a303a;
+    --ink: #e8eaee; --dim: #8b93a1; --amber: #e8a33d; --amber-soft: #f3c27a; --green: #3ecf7a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  a { color: var(--amber-soft); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  section.wrap { padding-block: 72px; scroll-margin-top: 40px; }
+  @media (max-width: 560px) { section.wrap { padding-block: 48px; } }
+  h1, h2 { line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; }
+  h2 { font-size: clamp(28px, 4vw, 40px); }
+  .eyebrow { font: 600 13px var(--mono); color: var(--amber); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+  .dim { color: var(--dim); }
+  code, kbd { font-family: var(--mono); font-size: .88em; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--raise); }
+
+  /* Nav */
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); background: color-mix(in srgb, var(--bg) 75%, transparent); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
+  nav b { margin-right: auto; }
+  nav a { color: var(--dim); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+  @media (max-width: 560px) { nav a:not(.gh) { display: none; } }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: clamp(38px, 6vw, 64px); }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero p.lead { font-size: 19px; color: var(--dim); max-width: 34ch; }
+
+  /* Copy-to-clipboard command */
+  .cmd { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 12px 16px; font-size: 16px; max-width: 100%; }
+  .cmd span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .copy { flex: none; font: 600 13px inherit; font-family: inherit; background: var(--raise); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .copy:hover { border-color: var(--amber); }
+  .copy[data-done] { color: var(--green); border-color: var(--green); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--raise); }
+  .btn.primary { background: var(--amber); color: #1a1206; border-color: var(--amber); }
+
+  /* Trick 2: the live stage. A tiny composition drawn as a pure function of t */
+  .player { position: relative; border-radius: 22px; padding: 2px; justify-self: center; width: min(320px, 100%);
+    background: conic-gradient(from var(--spin), var(--amber), var(--green), #5b6472, var(--amber));
+    animation: spin 6s linear infinite; }
+  @keyframes spin { to { --spin: 360deg; } }
+  .stage { position: relative; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #0b0d10; container-type: inline-size; }
+  .stage > * { position: absolute; }
+  .stage .sky { inset: 0; }
+  .stage .sun { width: 46cqw; aspect-ratio: 1; left: 27cqw; border-radius: 50%; background: radial-gradient(circle at 50% 40%, var(--amber-soft), var(--amber) 60%, #a8641a); box-shadow: 0 0 18cqw #e8a33d55; }
+  .stage .grid { left: -50%; right: -50%; bottom: 0; height: 38%; transform-origin: 50% 0; transform: perspective(40cqw) rotateX(62deg);
+    background-image: linear-gradient(var(--amber) 1px, transparent 1px), linear-gradient(90deg, var(--amber) 1px, transparent 1px); background-size: 9cqw 9cqw; opacity: .45; }
+  .stage .title { left: 8cqw; right: 8cqw; top: 14cqw; font: 800 13cqw/0.95 -apple-system, Helvetica, sans-serif; letter-spacing: -0.03em; }
+  .stage .title span { display: inline-block; }
+  .stage .tag { left: 8cqw; bottom: 16cqw; font: 600 4.6cqw var(--mono); color: var(--green); }
+  .stage .bar { left: 0; bottom: 0; height: 1.2cqw; background: var(--amber); }
+  .readout { display: flex; justify-content: space-between; gap: 8px; font: 12px var(--mono); color: var(--dim); margin-top: 10px; }
+  .readout b { color: var(--ink); font-weight: 500; }
+  .scrub { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .scrub input { flex: 1; accent-color: var(--amber); }
+  .scrub button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--raise); color: var(--ink); cursor: pointer; }
+  .hint { font-size: 13px; color: var(--dim); margin-top: 8px; text-align: center; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; counter-reset: s; list-style: none; padding: 0; margin: 32px 0 0; }
+  .steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .steps li::before { content: counter(s, decimal-leading-zero); display: block; font: 600 13px var(--mono); color: var(--dim); margin-bottom: 8px; }
+  .steps li.you { border-color: var(--amber); background: #2b2416; }
+  .steps li.you::before { color: var(--amber); }
+  .steps b { display: block; }
+  .steps span { font-size: 14px; color: var(--dim); }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--dim); font-size: 15px; }
+  figure { margin: 32px 0 0; }
+  figure img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  figcaption { font-size: 14px; color: var(--dim); margin-top: 10px; }
+
+  /* Trick 3: install tabs, swapped inside a View Transition */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 28px 0 12px; }
+  .tabs button { font: 600 14px inherit; font-family: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--dim); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  pre.install { view-transition-name: install; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; overflow-x: auto; font: 14px/1.7 var(--mono); margin: 0; }
+  pre.install .c { color: var(--dim); }
+  ::view-transition-old(install) { animation: 160ms ease-in both fade-out; }
+  ::view-transition-new(install) { animation: 220ms ease-out both fade-in; }
+  @keyframes fade-out { to { opacity: 0; transform: translateY(-6px); } }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } }
+
+  /* Trick 4: reveal on scroll with a scroll-driven animation, no JavaScript */
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    @keyframes rise { from { opacity: 0; transform: translateY(32px); } }
+  }
+
+  details { margin-top: 32px; }
+  summary { cursor: pointer; font-weight: 600; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--dim); font-size: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .player, .reveal { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b>🎬 Reel Studio</b>
+  <a href="#how">How it works</a>
+  <a href="#looks">Looks</a>
+  <a href="#start">Start</a>
+  <a class="gh" href="https://github.com/murathany7/reel-studio">GitHub →</a>
+</div></nav>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <div class="eyebrow">For marketers, founders and creators</div>
+    <h1>Say it.<br><em>Get the reel.</em></h1>
+    <p class="lead">Reels, ads and posts for your brand, made by the AI assistant you already use. No editing, no templates.</p>
+    <div class="cmd"><span id="cmd">Set up https://github.com/murathany7/reel-studio for me. My website is https://my-product.com</span><button class="copy" data-copy="#cmd">Copy</button></div>
+    <p class="dim">Send this in Claude Code, Codex or GitHub Copilot, with your own website.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#start">Get started</a>
+      <a class="btn" href="https://github.com/murathany7/reel-studio/releases/latest">Watch examples</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="player">
+      <div class="stage" id="stage" aria-label="A 6 second demo composition">
+        <div class="sky"></div>
+        <div class="sun"></div>
+        <div class="grid"></div>
+        <div class="title"></div>
+        <div class="tag"></div>
+        <div class="bar"></div>
+      </div>
+    </div>
+    <div class="scrub">
+      <button id="play" aria-label="Play or pause">❚❚</button>
+      <input id="t" type="range" min="0" max="179" step="1" value="0" aria-label="Frame">
+    </div>
+    <div class="readout"><span>second <b id="ts">0.0</b> of 6</span><span>9:16 reel</span></div>
+    <p class="hint">This little reel is playing live on the page. Drag it, or press <kbd>←</kbd> <kbd>→</kbd>.</p>
+  </div>
+</section>
+
+<section class="wrap reveal" id="how">
+  <div class="eyebrow">How it works</div>
+  <h2>You talk. You approve. You post.</h2>
+  <ol class="steps">
+    <li><b>It learns your brand</b><span>Colours, fonts, voice and facts, from your website</span></li>
+    <li class="you"><b>You approve the idea</b><span>A short storyboard first. Nothing is made before your yes</span></li>
+    <li><b>It makes the video</b><span>And checks it frame by frame</span></li>
+    <li class="you"><b>You post, or it does</b><span>On the accounts you already have, only after your yes</span></li>
+  </ol>
+  <figure><img src="media/bike-logger-strip.jpg" alt="Frames from the Bike Logger reel" loading="lazy">
+    <figcaption>Bike Logger kit reel: made from the product's own website.</figcaption></figure>
+</section>
+
+<section class="wrap reveal">
+  <div class="eyebrow">Just ask</div>
+  <h2>Everything is a sentence.</h2>
+  <div class="cards">
+    <div class="card"><h3>“Make a 15-second reel about our new feature”</h3><p>A few ideas, a storyboard, then the finished video.</p></div>
+    <div class="card"><h3>“Plan three posts for next week”</h3><p>Three different ideas with days, to approve in one go.</p></div>
+    <div class="card"><h3>“Make it punchier”</h3><p>A new version. Say it the way you'd say it to a colleague.</p></div>
+    <div class="card"><h3>“Do a square one for LinkedIn too”</h3><p>The same video in another shape.</p></div>
+    <div class="card"><h3>“Try a different opening”</h3><p>A second hook to test against the first.</p></div>
+    <div class="card"><h3>“Schedule it for Friday at 6”</h3><p>The post, filled in and waiting for your yes. New, and optional.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal" id="looks">
+  <div class="eyebrow">One brand, many looks</div>
+  <h2>Your brand, never the same video twice.</h2>
+  <p class="dim">Neon noir, toon 3D, photoreal, editorial, kinetic type, retro film, paper collage. Your assistant suggests looks you haven't used yet.</p>
+  <figure><img src="media/looks.jpg" alt="Seven looks from the same five-second script" loading="lazy"></figure>
+  <figure><img src="media/engines-strip.jpg" alt="Blender, Three.js, SVG rig and Pixi frames" loading="lazy">
+    <figcaption>3D, toon characters and particles, mixed in one six-second reel.</figcaption></figure>
+</section>
+
+<section class="wrap reveal" id="start">
+  <div class="eyebrow">Start</div>
+  <h2>One message sets it up.</h2>
+  <div class="cards">
+    <div class="card"><h3>1. Open an empty folder</h3><p>In Claude Code, Codex or GitHub Copilot.</p></div>
+    <div class="card"><h3>2. Send the message</h3><p>The one at the top of this page, with your website.</p></div>
+    <div class="card"><h3>3. Ask for a reel</h3><p>Your assistant installs what's needed and asks before adding anything to your computer.</p></div>
+  </div>
+  <p class="dim">Reel Studio is free and open source. You need a plan for the assistant you use, and a Mac, Linux, or Windows with WSL. It counts installs and finished videos anonymously, never your brand, files or videos; <a href="https://github.com/murathany7/reel-studio/blob/main/usage/README.md">what is sent and how to turn it off</a>.</p>
+  <details id="install">
+  <summary>I'd rather install it myself</summary>
+  <p class="dim">You need Node 18+, Google Chrome and ffmpeg. More in <a href="https://github.com/murathany7/reel-studio/blob/main/docs/advanced.md">Advanced</a>.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="claude">Claude Code</button>
+    <button role="tab" aria-selected="false" data-tab="codex">Codex</button>
+    <button role="tab" aria-selected="false" data-tab="copilot">Copilot</button>
+    <button role="tab" aria-selected="false" data-tab="npm">npm</button>
+    <button role="tab" aria-selected="false" data-tab="other">Python · Brew · Docker</button>
+  </div>
+  <pre class="install" id="install-code" role="tabpanel"></pre>
+  <div class="ctas"><button class="copy" data-copy="#install-code">Copy commands</button></div>
+  </details>
+</section>
+</main>
+
+<footer><div class="wrap">
+  MIT licensed · <a href="https://github.com/murathany7/reel-studio">GitHub</a> ·
+  <a href="https://www.npmjs.com/package/reel-studio">npm</a> ·
+  <a href="https://github.com/murathany7/reel-studio/discussions">Discussions</a> ·
+  <a href="https://github.com/murathany7/reel-studio/issues/new?template=show-your-reel.yml">Show your reel</a>
+</div></footer>
+
+<script>
+// ---- The live stage: everything on screen comes from render(t) alone ----
+const FPS = 30, FRAMES = 180;
+const $ = (s) => document.querySelector(s);
+const stage = $("#stage");
+const el = Object.fromEntries(["sky", "sun", "grid", "title", "tag", "bar"].map((k) => [k, stage.querySelector("." + k)]));
+const WORDS = ["Say", "it.", "Get the", "reel."];
+el.title.innerHTML = WORDS.map((w) => `<span>${w}</span>`).join(" ");
+const words = [...el.title.children];
+
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function render(t) {
+  const s = {
+    hue: Math.round(lerp(230, 280, t / 6)),
+    sunY: +lerp(120, 62, ease(t / 2.5)).toFixed(2),
+    grid: +((t * 9) % 9).toFixed(2),
+    words: WORDS.map((_, i) => +ease((t - 0.6 - i * 0.28) / 0.5).toFixed(3)),
+    tag: t < 3.4 ? "" : "Post it Friday at 6".slice(0, Math.floor((t - 3.4) * 14)),
+    bar: +(t / 6 * 100).toFixed(2),
+  };
+  el.sky.style.background = `linear-gradient(hsl(${s.hue} 45% 9%), hsl(${s.hue + 30} 55% 20%) 62%, #0b0d10 62%)`;
+  el.sun.style.top = s.sunY + "cqw";
+  el.grid.style.backgroundPosition = `0 ${s.grid}cqw`;
+  words.forEach((w, i) => { const k = s.words[i]; w.style.opacity = k; w.style.transform = `translateY(${(1 - k) * 8}cqw)`; });
+  el.tag.textContent = s.tag;
+  el.bar.style.width = s.bar + "%";
+}
+
+const slider = $("#t"), playBtn = $("#play");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let frame = 0, playing = !reduced, last = 0;
+
+function show(f) {
+  frame = (f + FRAMES) % FRAMES;
+  const t = frame / FPS;
+  render(t);
+  slider.value = frame;
+  $("#ts").textContent = t.toFixed(1);
+}
+function setPlaying(p) { playing = p; playBtn.textContent = p ? "❚❚" : "▶"; }
+function tick(now) {
+  if (playing && now - last >= 1000 / FPS) { last = now; show(frame + 1); }
+  requestAnimationFrame(tick);
+}
+slider.addEventListener("input", () => { setPlaying(false); show(+slider.value); });
+playBtn.addEventListener("click", () => setPlaying(!playing));
+addEventListener("keydown", (e) => {
+  if (e.target.closest("input, textarea") && e.target !== slider) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault(); setPlaying(false); show(frame + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? FPS : 1));
+  } else if (e.key === " " && e.target === document.body) { e.preventDefault(); setPlaying(!playing); }
+});
+// Pause when the stage is off screen
+new IntersectionObserver(([en]) => { if (!en.isIntersecting) setPlaying(false); }).observe(stage);
+setPlaying(playing); show(reduced ? 120 : 0); requestAnimationFrame(tick);
+
+// ---- Install tabs ----
+const INSTALL = {
+  claude: `<span class="c"># In Claude Code</span>
+/plugin marketplace add murathany7/reel-studio
+/plugin install reel-studio@reel-studio
+<span class="c"># then ask: "Set up Reel Studio here"</span>`,
+  codex: `codex plugin marketplace add murathany7/reel-studio
+codex plugin add reel-studio@reel-studio
+<span class="c"># then ask: "Set up Reel Studio here"</span>`,
+  copilot: `copilot plugin install murathany7/reel-studio
+<span class="c"># then ask: "Set up Reel Studio here"</span>`,
+  npm: `<span class="c"># Any folder, no plugin: adds AGENTS.md and .agents/skills/</span>
+npx reel-studio init`,
+  other: `pipx install reel-studio && reel-studio init
+brew install murathany7/reel-studio/reel-studio && reel-studio init
+docker run --rm -it -v "$PWD":/work ghcr.io/murathany7/reel-studio reel-studio init`,
+};
+const code = $("#install-code"), tabs = document.querySelectorAll("[data-tab]");
+function pick(name) {
+  const swap = () => {
+    code.innerHTML = INSTALL[name];
+    tabs.forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+  };
+  document.startViewTransition && !reduced ? document.startViewTransition(swap) : swap();
+}
+tabs.forEach((b) => b.addEventListener("click", () => pick(b.dataset.tab)));
+pick("claude");
+
+// ---- Copy buttons (comments in the install block are left out) ----
+document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+  const text = $(btn.dataset.copy).innerText.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
+  try { await navigator.clipboard.writeText(text); } catch { return; }
+  const label = btn.textContent;
+  btn.textContent = "Copied"; btn.dataset.done = "";
+  setTimeout(() => { btn.textContent = label; delete btn.dataset.done; }, 1400);
+}));
+</script>
+</body>
+</html>

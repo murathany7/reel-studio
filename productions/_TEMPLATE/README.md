@@ -1,6 +1,6 @@
 # <ID> — <working title>
 
-> Copy this folder to `productions/<brand>/<ID>-<slug>/` (e.g. `productions/bike-logger/REEL-001-kit`).
+> Copy this folder to `productions/<brand>/<ID>-<slug>/` (e.g. `productions/corner-bakery/REEL-001-opening-day`).
 > This README is the **storyboard for approval** first, then the **explainer** shipped with the final files.
 
 | Field | Value |

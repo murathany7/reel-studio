@@ -1,0 +1,76 @@
+{
+  "fps": 30,
+  "cues": [
+    {
+      "name": "relay",
+      "at": 1.875,
+      "volume": 0.9,
+      "lead": 0.08
+    },
+    {
+      "name": "static",
+      "at": 3.75,
+      "volume": 0.8,
+      "lead": 0.08,
+      "length": 0.2
+    },
+    {
+      "name": "shutter",
+      "at": 4.219,
+      "volume": 1.6,
+      "lead": 0.08
+    },
+    {
+      "name": "relay",
+      "at": 7.3134,
+      "volume": 0.9,
+      "lead": 0.08
+    },
+    {
+      "name": "static",
+      "at": 9.375,
+      "volume": 0.8,
+      "lead": 0.08,
+      "length": 0.2
+    },
+    {
+      "name": "freewheel",
+      "at": 9.435,
+      "volume": 2.2,
+      "lead": 0.08
+    },
+    {
+      "name": "freewheel",
+      "at": 10.313,
+      "volume": 2.2,
+      "lead": 0.08
+    },
+    {
+      "name": "sonar",
+      "at": 11.25,
+      "volume": 0.3,
+      "lead": 0.08,
+      "length": 0.9
+    },
+    {
+      "name": "sonar",
+      "at": 12.188,
+      "volume": 0.24,
+      "lead": 0.08,
+      "length": 0.8
+    },
+    {
+      "name": "riser",
+      "at": 13.125,
+      "volume": 0.6,
+      "lead": "all"
+    },
+    {
+      "name": "boom",
+      "at": 13.125,
+      "volume": 0.7,
+      "lead": 0.08,
+      "length": 0.9
+    }
+  ]
+}

@@ -4,6 +4,28 @@ What changed in each release of the `reel-studio` package (npm, PyPI, Homebrew, 
 all share one version). Newest first. Versions follow [semver](https://semver.org); while it is 0.x, a minor bump
 can change how a command behaves.
 
+## 0.3.0 (2026-12-24)
+
+- **Sound effects**: `scripts/sfx.mjs` finds free CC0 sounds (Openverse), records source and licence, and finds where
+  each one hits. `Studio.sfx(name, time)` marks the moment in the composition, `render.mjs sfx` lists them and
+  `mix_audio.py` lands the hit on the picture, so sounds follow a re-timed cut (#8).
+- **Speed ramps** on footage and plates: `Studio.video(el, { from, speed, duration })`.
+- **Checks**: `text-qa` warns about lines gone before they can be read and anything drawn over a face (macOS only);
+  `qa-video.sh` adds `cuts.jpg` (the frames around every cut) and `phone_sheet.jpg` (every second at phone width).
+- **Posting, optional** (`social/`, `reel-studio social`, the `post-social` skill): the agent uses a posting connector the person already has, or fills in the post in
+  their own browser, so there is nothing to sign up for. The kit can also connect a brand's Instagram, TikTok, YouTube,
+  Facebook, LinkedIn, X, Threads, Pinterest, Bluesky and Mastodon with one Buffer sign-in, or six of them with your own
+  developer apps. Sign-ins and keys never pass through the chat or the project. Nothing is posted without a yes to an exact
+  preview, and the same video never goes out twice by accident. Tested against stand-ins, not yet on real accounts.
+- **README and website rewritten for marketers, founders and creators**: one message to set up, then what you can ask for.
+  Technical detail moved to `docs/advanced.md`; no feature was removed. `make-video` can plan several posts at once.
+- **It adapts to the person**: each brand keeps *What they like* (voice, length, looks, how they review and post) and the next video starts from it.
+- **"Set it up for me"**: `setup` is a conversation now. It picks plugin, npm, Python, Homebrew, Docker or a clone by itself.
+- **Anonymous usage counts, on by default**: new installs, updates, the first render and videos rendered into `export/`, with a random
+  ID, the kit version, the system and which of the kit's looks, engines and formats were used. Never brands, files, text or videos.
+  Turn it off with `npx reel-studio usage off`, `REEL_STUDIO_USAGE=off` or `DO_NOT_TRACK=1`. Details: `usage/README.md`.
+- `make-video` has `motion.md` (how things move, and what looks generated) and `sound.md`.
+
 ## 0.2.8 (2026-12-13)
 
 - **`reel-studio lint`** (`scripts/lint.mjs`): checks compositions before a render, without Chrome. It catches what

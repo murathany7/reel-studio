@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copy the Reel Studio kit into a project so its skills can render there.
 #   scripts/init-project.sh <kit_root> [project_dir] [--update] [--with-skills]
-# Copies core/, engines/, looks/ (art directions), scripts/, desk/ (the optional review app), the engines and reel-layer demos and the brand/production templates, adds AGENTS.md
+# Copies core/, engines/, looks/ (art directions), scripts/, desk/ (the optional review app), social/ (optional posting), the engines and reel-layer demos and the brand/production templates, adds AGENTS.md
 # (read by Codex, Copilot and, through CLAUDE.md's @import, Claude Code), CLAUDE.md, STATUS.md and .gitignore if missing,
 # then runs npm install in core/ and checks the tools.
 # Existing files are kept; --update refreshes core/, engines/ and scripts/ (and the skills) from the kit (brands and
@@ -22,6 +22,8 @@ dest="${args[1]:-.}"
 kit="$(cd "$kit" && pwd)"
 dest="$(mkdir -p "$dest" && cd "$dest" && pwd)"
 
+had=""; [ -e "$dest/core/render.mjs" ] && had=1
+
 if [ "$kit" = "$dest" ]; then
   echo "This is the Reel Studio repo itself; nothing to copy."
 else
@@ -39,6 +41,7 @@ else
   copy looks looks $mode
   copy scripts scripts $mode
   copy desk desk $mode
+  copy social social $mode
   copy brands/_template brands/_template
   copy productions/_TEMPLATE productions/_TEMPLATE
   if [ -n "$skills" ]; then
@@ -77,6 +80,12 @@ else
 fi
 
 (cd "$dest/core" && npm install --no-audit --no-fund --loglevel=error)
+
+# Anonymous usage counts (core/lib/usage.mjs; `reel-studio usage off`): a new project or an update, once it installed
+if [ "$kit" != "$dest" ]; then
+  if [ -z "$had" ]; then node "$kit/core/lib/usage.mjs" --count init || true
+  elif [ -n "$update" ]; then node "$kit/core/lib/usage.mjs" --count update || true; fi
+fi
 
 echo
 bash "$kit/scripts/doctor.sh" "$dest" || true  # missing tools are reported, not fatal: init still copied the kit

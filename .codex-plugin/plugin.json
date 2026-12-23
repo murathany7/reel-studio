@@ -1,0 +1,19 @@
+{
+  "name": "reel-studio",
+  "version": "0.3.0",
+  "description": "Say what you want to promote, get a finished reel. Reels, ads and posts for your brand: you approve the storyboard, then the video is made and checked frame by frame. Free and open source.",
+  "author": { "name": "Murathan Yıldırım", "url": "https://github.com/murathany7" },
+  "homepage": "https://github.com/murathany7/reel-studio",
+  "repository": "https://github.com/murathany7/reel-studio",
+  "license": "MIT",
+  "keywords": ["video", "reels", "marketing", "codex", "agent-skills", "motion-graphics", "threejs", "ffmpeg"],
+  "skills": "./.agents/skills/",
+  "interface": {
+    "displayName": "Reel Studio",
+    "shortDescription": "Say what to promote, get a finished reel",
+    "developerName": "Murathan Yıldırım",
+    "category": "Media",
+    "websiteURL": "https://github.com/murathany7/reel-studio",
+    "defaultPrompt": "Set up Reel Studio here"
+  }
+}

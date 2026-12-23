@@ -1,12 +1,12 @@
 {
   "name": "reel-studio",
-  "description": "Reel Studio: marketing videos made with code, run by Claude Code.",
+  "description": "Reel Studio: say what you want to promote, get a finished reel.",
   "owner": { "name": "Murathan Yıldırım", "url": "https://github.com/murathany7" },
   "plugins": [
     {
       "name": "reel-studio",
       "source": "./",
-      "description": "Agency-quality reels, ads and posts made by Claude Code. Free; no per-video fees.",
+      "description": "Say what you want to promote, get a finished reel. Reels, ads and posts for your brand. Free and open source.",
       "category": "media",
       "tags": ["video", "marketing", "reels", "ads", "motion-graphics", "threejs"]
     }

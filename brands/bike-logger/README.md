@@ -76,7 +76,7 @@ changes per piece: pick it from `looks/` (`node scripts/looks.mjs bike-logger`; 
 | Source | Path | Use |
 |---|---|---|
 | Live 3D scene | the website, via the `capture-site` skill | Box opening, sensors, car overtaking, lean, replay. Shot table and drive logic: `productions/bike-logger/REEL-001-kit/capture/drive.mjs` |
-| CAD meshes | `../bikelog/site/parts.js` (packed for the site), `../bikelog/hardware/cad/out/preview/*.json` | Three.js scenes with the real tray, camera housing, ultrasonic box, wheel sensor |
+| CAD meshes | `assets/models/*.json` (tray, camera housing, ultrasonic box, wheel sensor; copied 2026-11-02 from `../bikelog/hardware/cad/out/preview/`, re-copy after CAD changes) | Three.js scenes with the real tray, camera housing, ultrasonic box, wheel sensor |
 | Ride replay video | `python3 ../bikelog/site/video/render.py --data <data> --ride <n>` | Real camera + map + charts on one timeline (1920×1080; crop or frame for 9:16) |
 
 ## Voice

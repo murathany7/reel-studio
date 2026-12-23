@@ -6,7 +6,7 @@
 |---|---|
 | Brand | `brands/bike-logger/` |
 | Type | Reel |
-| Status | `delivered` (final cut approved by Murathan, 2026-11-04, in chat: "Approve final cut") |
+| Status | `delivered`: version 2 (§8) is the final cut, approved by Murathan, 2026-12-24, in chat: "Approve it". Version 1 was approved 2026-11-04 ("Approve final cut") and is kept |
 | Size | 1080×1920 (9:16) for Reels, plus a 1080×1350 (4:5) feed cut from the same composition |
 | Frame rate / length | 30 fps · 16.9 s (9 bars at 128 BPM, one bar = 1.875 s) |
 | Language | EN |
@@ -143,3 +143,32 @@ node core/render.mjs video productions/bike-logger/REEL-008-night-signal/composi
 scripts/qa-video.sh productions/bike-logger/REEL-008-night-signal/export/REEL-008-night-signal-en-9x16.mp4 productions/bike-logger/REEL-008-night-signal/qa
 ```
 (`audio/beats.json` is written by hand from the generator's grid; see the production log.)
+
+## 8. Version 2 (2026-12-24), approved: the final cut
+
+Plan approved in chat by Murathan, 2026-12-24 ("Make it"). `composition/v2.html`, beside the approved cut, which is unchanged.
+Same length, music track, order and headlines.
+
+| What | v1 | v2 |
+|---|---|---|
+| First frame | neon frames only | the real tray, with the hook already on screen |
+| Scene changes | the same glitch on all 8 | through the camera's window (3), a glide across the tray (4), the wheel's pulse into sonar rings (6); glitch only at 2, 5, 7 |
+| Labels | up to 4 a scene, 32 px | at most 2, 44 px, up from the start; lane labels 45 px |
+| Sound effects | one synthesised track | 8 recorded or designed CC0 sounds, placed with `Studio.sfx` (`audio/sfx/CREDITS.md`) |
+| 9:16 file | 92.6 MB | 26.9 MB |
+
+Copy only got shorter: dropped 200 × 120 × 75 mm, sealed window, lean, pitch, waterproof probes, "runs offline" and some part names;
+"Android + iPhone app" became "phone app". No new claims.
+
+QA: no hitches, -13.8 LUFS, -1.4 dBTP, nothing under the Reels buttons in 9:16, all text in 9:16 at least 40 px, a frame
+rendered twice is identical. Left as is: the hook is up 1.9 s where the reading-time rule asks 2.3 s (moving it would break the
+bar), and the 4:5 lane labels are under 40 px. The agent could not check the sound by ear.
+
+Rebuild (WAVs are not in git: fetch each sound again from its page in `CREDITS.md`, `audio/make_music.py` makes the music):
+
+```sh
+P=productions/bike-logger/REEL-008-night-signal
+node core/render.mjs sfx $P/composition/v2.html $P/audio/sfx-cues-v2.json
+python3 scripts/mix_audio.py $P/audio/cues-v2.json $P/audio/mix-v2.wav
+node core/render.mjs video $P/composition/v2.html $P/export/REEL-008-night-signal-v2-en-9x16.mp4 --audio $P/audio/mix-v2.wav
+```

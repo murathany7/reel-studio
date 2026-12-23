@@ -1,0 +1,27 @@
+[Unit]
+Description=Reel Studio usage counter
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/reel-studio-usage/server.py serve --port 8771
+Environment=USAGE_DB=/var/lib/reel-studio-usage/usage.db
+# Its own throwaway user that can only write its own folder: it can't see other apps on the machine
+DynamicUser=yes
+StateDirectory=reel-studio-usage
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=128M
+TasksMax=64
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

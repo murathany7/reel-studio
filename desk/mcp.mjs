@@ -16,7 +16,7 @@ import * as desk from "./lib.mjs";
 
 let VERSION = "0";
 try { VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version || VERSION; } catch {}
-const prod = { type: "string", description: "Production id, brand/ID-slug, e.g. bike-logger/REEL-002-engines" };
+const prod = { type: "string", description: "Production id, brand/ID-slug, e.g. corner-bakery/REEL-001-opening-day" };
 
 const tools = {
   desk_state: {
