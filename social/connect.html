@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your accounts</title>
+<style>
+  :root { --bg: #f4f3ef; --surface: #fff; --sunk: #eceae4; --line: #dcd9d1; --ink: #1d1c1a; --muted: #66635c; --ok: #2f7d4f; --bad: #b3261e; --brand: #d9481f; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121214; --surface: #1b1b1f; --sunk: #232328; --line: #38383f; --ink: #ecebe8; --muted: #a5a29a; --ok: #59c184; --bad: #ff8a80; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, sans-serif; border-top: 6px solid var(--brand); }
+  main { max-width: 620px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; text-wrap: balance; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin-top: 20px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  input[type=text], input[type=password] { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  button { font: inherit; font-weight: 600; color: var(--bg); background: var(--ink); border: 0; border-radius: 8px; padding: 10px 18px; margin-top: 14px; cursor: pointer; }
+  button.quiet { background: none; color: var(--muted); padding: 10px 0; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .pick { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 12px 0; margin: 0; border-top: 1px solid var(--line); font-size: 16px; font-weight: 400; cursor: pointer; }
+  .pick input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
+  .pick b { display: block; }
+  details { margin-top: 24px; }
+  summary { cursor: pointer; color: var(--muted); }
+  code { font: 13px ui-monospace, Menlo, monospace; background: var(--sunk); border-radius: 5px; padding: 2px 6px; overflow-wrap: anywhere; user-select: all; }
+  #msg { margin-top: 20px; padding: 12px 16px; border-radius: 8px; border: 1px solid currentColor; }
+  #msg.ok { color: var(--ok); } #msg.bad { color: var(--bad); }
+</style>
+<main>
+  <h1 id="title">Connect your accounts</h1>
+  <p class="muted">This is optional. Your videos work the same without it. Nothing is ever posted until you've seen it and said yes in the chat.</p>
+  <div id="msg" role="status" hidden></div>
+
+  <section id="choose" hidden>
+    <h2 id="chooseTitle"></h2>
+    <p class="muted small">One account per network.</p>
+    <form id="picks"></form>
+    <button id="save">Save</button>
+  </section>
+
+  <section>
+    <h2 id="bufferTitle">Connect everything with one sign-in</h2>
+    <p class="muted">Buffer is a posting service with a free plan. It keeps your Instagram, TikTok and other accounts together and posts for you.</p>
+    <button id="buffer">Sign in with Buffer</button>
+    <button class="quiet" id="refresh" hidden>I added accounts in Buffer, look again</button>
+  </section>
+
+  <details id="own">
+    <summary>I have my own Buffer key or developer apps</summary>
+    <section>
+      <h2>Buffer key</h2>
+      <p class="muted small">From <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Buffer's API settings</a>, with every permission ticked. Needed only for videos over 100 MB.</p>
+      <form id="bufferKey">
+        <label for="key">Key</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" required>
+        <button>Use this key</button>
+      </form>
+    </section>
+    <div id="apps"></div>
+  </details>
+
+  <p class="muted small" style="margin-top:28px">Keys stay on this computer, in your user folder. They never go into the chat or your project.</p>
+  <button class="quiet" id="forget" hidden>Remove all keys from this computer</button>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const key = hash.get("k") || sessionStorage.getItem("k") || "";
+  sessionStorage.setItem("k", key);
+  history.replaceState(null, "", "/");
+
+  function say(text, ok) { $("msg").hidden = !text; $("msg").textContent = text || ""; $("msg").className = ok ? "ok" : "bad"; if (text) $("msg").scrollIntoView({ block: "nearest" }); }
+  async function call(name, body) {
+    const r = await fetch("/api/" + name, { method: body ? "POST" : "GET", headers: { "x-connect-key": key }, body: body && JSON.stringify(body) })
+      .catch(() => { throw new Error("This page was closed. Ask in the chat to open it again."); });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    return j;
+  }
+  async function busy(button, work) {
+    const was = button.textContent;
+    button.disabled = true; button.textContent = "One moment…"; say("");
+    try { await work(); } catch (e) { say(e.message); }
+    button.disabled = false; button.textContent = was;
+  }
+
+  function show(s) {
+    if (s.brand.accent) document.documentElement.style.setProperty("--brand", s.brand.accent);
+    $("title").textContent = `Connect ${s.brand.name}'s accounts`;
+    $("chooseTitle").textContent = `Which accounts are ${s.brand.name}'s?`;
+    $("bufferTitle").textContent = s.buffer ? "Buffer is connected" : "Connect everything with one sign-in";
+    $("refresh").hidden = !s.buffer;
+    $("choose").hidden = !s.choices.length;
+    $("forget").hidden = !s.choices.length;
+    const fresh = !s.choices.some((c) => c.on);
+    const count = {};
+    for (const c of s.choices) count[c.platform] = (count[c.platform] || 0) + 1;
+    $("picks").replaceChildren(...s.choices.map((c) => {
+      // First time: tick what is unambiguous, leave the choice open where a network has several accounts
+      const box = el("input", { type: "checkbox", checked: c.on || (fresh && count[c.platform] === 1 && !c.problem) });
+      box.pick = { platform: c.platform, account: c.account, via: c.via };
+      box.onchange = () => { if (box.checked) for (const o of $("picks").querySelectorAll("input")) if (o !== box && o.pick.platform === c.platform) o.checked = false; };
+      return el("label", { className: "pick" }, box, el("span", {}, el("b", { textContent: c.label }),
+        el("span", { className: "muted small", textContent: [c.name, c.via === "buffer" ? "via Buffer" : "your own app", c.problem].filter(Boolean).join(", ") })));
+    }));
+    $("apps").replaceChildren(...s.apps.map((a) => {
+      const id = el("input", { type: "text", id: a.id + "-id", autocomplete: "off", spellcheck: false });
+      const secret = el("input", { type: "password", id: a.id + "-secret", autocomplete: "off" });
+      const form = el("form", {},
+        el("label", { htmlFor: id.id, textContent: a.idLabel }), id,
+        el("label", { htmlFor: secret.id, textContent: a.secret === "optional" ? "Client secret (if your app has one)" : "Client secret" }), secret,
+        el("button", { textContent: a.connected ? "Sign in again" : `Sign in with ${a.label}` }));
+      form.onsubmit = (e) => { e.preventDefault(); busy(form.querySelector("button"), async () => {
+        location.href = (await call("signin", { id: a.id, clientId: id.value, clientSecret: secret.value })).url; }); };
+      return el("section", {}, el("h2", { textContent: a.label + (a.connected ? ", connected" : "") }), el("p", { className: "muted small", textContent: a.note }),
+        el("p", { className: "small" }, "In ", el("a", { href: a.portal, target: "_blank", rel: "noopener noreferrer", textContent: "your app's settings" }), ", add this return address: ", el("code", { textContent: a.redirect })), form);
+    }));
+  }
+
+  $("buffer").onclick = () => busy($("buffer"), async () => { location.href = (await call("signin", { id: "buffer" })).url; });
+  $("bufferKey").onsubmit = (e) => { e.preventDefault(); busy($("bufferKey").querySelector("button"), async () => {
+    show(await call("buffer", { key: $("key").value })); $("key").value = "";
+    say("Connected. Check the accounts below and press Save.", true); }); };
+  $("refresh").onclick = () => busy($("refresh"), async () => show(await call("refresh", {})));
+  $("save").onclick = () => busy($("save"), async () => {
+    const picks = [...$("picks").querySelectorAll("input:checked")].map((b) => b.pick);
+    const { saved } = await call("save", { picks });
+    say(saved.length ? `Saved: ${saved.join(", ")}. You can close this page and go back to the chat.` : "Saved. No accounts are used for this brand.", true); });
+  $("forget").onclick = () => { if (confirm("Remove every key for this brand from this computer? You'd need to connect again to post.")) busy($("forget"), async () => { show(await call("forget", {})); say("Keys removed.", true); }); };
+
+  call("state").then((s) => {
+    show(s);
+    if (hash.get("error")) { $("own").open = true; say(hash.get("error")); }
+    if (hash.get("ok")) say(`Signed in to ${hash.get("ok")}. Check the accounts below and press Save.`, true);
+  }).catch((e) => say(e.message));
+</script>
+</html>
