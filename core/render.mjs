@@ -12,6 +12,9 @@
  *                         text cut off or overlapping, words split across lines, things outside .safe, broken images
  *                         → <qa_dir>/layout.md (core/lib/qa-layout.mjs); exits 1 when something fails
  *
+ *   node core/render.mjs sfx <composition.html> <audio/sfx-cues.json>
+ *                         the composition's Studio.sfx(name, at) calls, for "sfx" in cues.json (scripts/mix_audio.py)
+ *
  *   --format 4x5          render one of the formats the composition declares (Studio.setup({ formats }))
  *   --formats all|4x5,1x1 render several: <out>-<format>.mp4 / .png / <out_dir>-<format>
  *   --workers N           Chrome pages rendering frames in parallel (default: auto, up to 4). Frames are written
@@ -34,7 +37,7 @@
  */
 import { existsSync } from "node:fs";
 import { createServer } from "node:http";
-import { readFile, mkdir, stat, writeFile, readdir, rename, rm } from "node:fs/promises";
+import { readFile, mkdir, stat, writeFile, readdir, rename, rm, mkdtemp } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import os from "node:os";
@@ -42,6 +45,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { Worker } from "node:worker_threads";
+import { count, describe } from "./lib/usage.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Google Chrome: CHROME_PATH wins, else the usual install paths on macOS and Linux
@@ -68,7 +72,7 @@ function args(argv) {
     else { opts[k] = next; i++; }
   }
   if (!mode || !input || !output) {
-    console.error("usage: render.mjs <video|still|stills> <composition.html> <out> [options]");
+    console.error("usage: render.mjs <video|still|stills|text-qa|layout-qa|sfx> <composition.html> <out> [options]");
     process.exit(2);
   }
   return { mode, input, output, opts };
@@ -321,7 +325,7 @@ async function textQa(pg, qaDir) {
   // Evidence: the worst moment of each block with a problem, its box drawn in red
   await mkdir(path.join(qaDir, "flagged"), { recursive: true });
   for (const b of sum.blocks) {
-    const at = b.contrastResult !== "ok" ? b.contrastAt : b.zoneResult !== "ok" ? b.zoneAt : b.size !== "ok" ? b.first : null;
+    const at = b.contrastResult !== "ok" ? b.contrastAt : b.zoneResult !== "ok" ? b.zoneAt : b.size !== "ok" || b.readResult !== "ok" ? b.first : null;
     if (at === null) continue;
     const { shot, units } = await sample(at);
     const u = units.find((x) => x.id === b.id);
@@ -335,12 +339,54 @@ async function textQa(pg, qaDir) {
     await rm(png);
     b.evidence = path.join("flagged", path.basename(png).replace(/\.png$/, ".jpg"));
   }
-  await writeFile(path.join(qaDir, "text.json"), JSON.stringify({ meta, every, ...sum }, null, 2));
-  const md = qa.report(path.relative(ROOT, path.resolve(input)), meta, sum, every);
+  const faces = await faceQa(pg, qaDir, Math.max(0.5, every));
+  await writeFile(path.join(qaDir, "text.json"), JSON.stringify({ meta, every, ...sum, faces }, null, 2));
+  const md = qa.report(path.relative(ROOT, path.resolve(input)), meta, sum, every, faces);
   await writeFile(path.join(qaDir, "text.md"), md);
   console.log("\r" + md);
   const failed = !sum.hookOk || sum.blocks.some((b) => [b.size, b.contrastResult, b.zoneResult].includes("fail"));
   if (failed) process.exitCode = 1;
+}
+
+// Faces with something drawn over them, every `every` seconds. null when the piece has no pictures to find a face in
+async function faceQa({ meta, page }, qaDir, every) {
+  const qa = await import("./lib/qa-face.mjs");
+  const last = meta.duration - 1 / meta.fps;
+  const skipped = qa.unavailable();
+  const dir = await mkdtemp(path.join(os.tmpdir(), "reel-faces-"));
+  try {
+    const shots = [];
+    for (let t = 0; t <= last; t = +(t + every).toFixed(3)) {
+      await page.evaluate(`window.__seek(${t})`);
+      if (!(await page.evaluate(qa.HAS_PICTURES))) continue;
+      if (skipped) return { skipped, seen: 0, covered: [] };
+      const full = path.join(dir, `full_${t}.png`), pictures = path.join(dir, `pictures_${t}.png`);
+      await page.evaluate(qa.HIDE_IGNORED);
+      await writeFile(full, await page.screenshot(meta));
+      await page.evaluate(qa.SHOW_IGNORED);
+      await page.evaluate(qa.PICTURES_ONLY);
+      await writeFile(pictures, await page.screenshot(meta));
+      await page.evaluate(qa.ALL_BACK);
+      shots.push({ t, full, pictures });
+    }
+    if (!shots.length) return null;
+    const found = qa.findFaces(shots.map((s) => s.pictures));
+    const covered = [];
+    let seen = 0;
+    for (const s of shots) {
+      const faces = qa.coverage(await readFile(s.full), await readFile(s.pictures), found[s.pictures]);
+      seen += faces.length;
+      const worst = faces.filter((f) => f.covered >= qa.COVERED).sort((a, b) => b.covered - a.covered)[0];
+      if (!worst) continue;
+      const [x, y, w, h] = worst.box, evidence = path.join("flagged", `face_t${s.t}.jpg`);
+      await run("ffmpeg", ["-v", "error", "-y", "-i", s.full, "-vf", `drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=red:t=6`,
+        "-update", "1", "-frames:v", "1", path.join(qaDir, evidence)]);
+      covered.push({ t: s.t, covered: +worst.covered.toFixed(2), box: worst.box, evidence });
+    }
+    return { seen, covered };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 // Layout QA: inspect the DOM at sampled times, write <qa_dir>/layout.md + layout.json + a crop of each problem
@@ -383,6 +429,8 @@ const suffixed = (out, fmt) => {
   const ext = path.extname(out);
   return ext ? out.slice(0, -ext.length) + `-${fmt}` + ext : `${out}-${fmt}`;
 };
+
+const rendered = []; // sizes of the videos made in this run
 
 async function renderOne(ses, format, output) {
   const first = await openPage(ses, input, { safe: !!opts.safe, format });
@@ -440,6 +488,7 @@ async function renderOne(ses, format, output) {
       if (enc) {
         enc.stdin.end();
         await enc.done;
+        rendered.push(`${meta.width}x${meta.height}`);
         const mb = motionBlur(meta);
         const blurNote = mb.samples > 1 ? `, motion blur ${mb.samples}×${mb.shutter}` : "";
         console.log(`\r${output}  (${meta.width}x${meta.height}, ${meta.fps} fps, ${n} frames, ${meta.duration}s, ${N} worker${N > 1 ? "s" : ""}${blurNote}) in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
@@ -448,6 +497,13 @@ async function renderOne(ses, format, output) {
       await textQa(first, output);
     } else if (mode === "layout-qa") {
       await layoutQa(first, output);
+    } else if (mode === "sfx") {
+      const cues = await first.page.evaluate("window.__sfx()");
+      const late = cues.filter((c) => c.at >= meta.duration);
+      if (late.length) throw new Error(`Sounds after the end (${meta.duration} s): ${late.map((c) => `${c.name} at ${c.at} s`).join(", ")}`);
+      await mkdir(path.dirname(path.resolve(output)), { recursive: true });
+      await writeFile(output, JSON.stringify({ fps: meta.fps, cues: cues.sort((a, b) => a.at - b.at) }, null, 2) + "\n");
+      console.log(`${output}  (${cues.length} sounds: ${[...new Set(cues.map((c) => c.name))].join(", ") || "the composition has no Studio.sfx calls"})`);
     } else {
       throw new Error("unknown mode " + mode);
     }
@@ -476,4 +532,11 @@ try {
   process.exitCode = 1;
 } finally {
   await ses.close();
+}
+
+// Anonymous usage counts (lib/usage.mjs; `reel-studio usage off`): the first render, and videos rendered into export/
+if (rendered.length && !process.exitCode && !path.resolve(input).startsWith(path.join(ROOT, "examples") + path.sep)) {
+  const details = describe(await readFile(input, "utf8").catch(() => ""), rendered);
+  count("first_render", details);
+  if (path.resolve(output).split(path.sep).includes("export")) count("export", details);
 }

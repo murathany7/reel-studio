@@ -6,6 +6,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Tests are not people: never count them (test/usage.test.mjs turns it back on against its own server)
+process.env.REEL_STUDIO_USAGE = "off";
+
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export function run(cmd, args, opts = {}) {

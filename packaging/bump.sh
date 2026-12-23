@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Set the version everywhere it lives: package.json, the plugin manifests (Claude Code, Codex, Copilot),
-# python/pyproject.toml.
+# python/pyproject.toml, core/lib/usage.mjs.
 #   packaging/bump.sh 0.2.2      then commit and push: the Release workflow publishes it
 set -euo pipefail
 
@@ -13,4 +13,5 @@ for f in "${manifests[@]}"; do
   sed -i.bak -E "s/\"version\": \"[^\"]+\"/\"version\": \"$v\"/" "$root/$f" && rm "$root/$f.bak"
 done
 sed -i.bak -E "s/^version = \"[^\"]*\"/version = \"$v\"/" "$root/python/pyproject.toml" && rm "$root/python/pyproject.toml.bak"
-(cd "$root" && grep -H -E '"version"|^version' "${manifests[@]}" python/pyproject.toml)
+sed -i.bak -E "s/^export const VERSION = \"[^\"]*\"/export const VERSION = \"$v\"/" "$root/core/lib/usage.mjs" && rm "$root/core/lib/usage.mjs.bak"
+(cd "$root" && grep -H -E '"version"|^version|^export const VERSION' "${manifests[@]}" python/pyproject.toml core/lib/usage.mjs)

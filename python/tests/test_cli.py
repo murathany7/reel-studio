@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,7 @@ from unittest import mock
 
 from reel_studio import __version__, cli
 
+os.environ["REEL_STUDIO_USAGE"] = "off"  # tests are not people
 ROOT = Path(__file__).resolve().parents[2]
 
 
