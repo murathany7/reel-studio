@@ -39,7 +39,7 @@ Then just ask:
 Nothing is made before you approve the storyboard, and every video is checked frame by frame. How it works inside:
 [Advanced](https://github.com/murathany7/reel-studio/blob/main/docs/advanced.md).
 
-Reel Studio counts installs and finished videos anonymously, never your brand, files, text or videos. Turn it off: `reel-studio usage off`.
+Reel Studio counts how it is used, anonymously (installs, the kind of videos, posting, errors), never your brand, files, text or videos. Turn it off: `reel-studio usage off`.
 [What is sent](https://github.com/murathany7/reel-studio/blob/main/usage/README.md).
 
 ## Example: Bike Logger

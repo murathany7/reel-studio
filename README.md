@@ -75,11 +75,9 @@ storyboard before anything is made.
 
 **Who owns the videos?** You do. They're files on your computer.
 
-**Does it track me?** It counts installs and finished videos anonymously, and that's on by default. Never your brand, files, text or
-videos. Say *"turn off usage counts"* to stop it. [Exactly what is sent](usage/README.md).
-
-**Does it send anything back?** Reel Studio counts installs and finished videos anonymously, so we know what to improve. Never your brand,
-files, text or videos. Say *"turn off the usage counts"* or run `npx reel-studio usage off`. [What is sent](usage/README.md).
+**Does it track me?** It counts how it is used, anonymously, and that's on by default: installs, the kind of videos made, posting and
+errors. Never your brand, files, text or videos. Say *"turn off usage counts"* or run `npx reel-studio usage off` to stop it.
+[Exactly what is sent](usage/README.md).
 
 **I'd rather click than chat.** Say *"open the desk"* for a page where you play the video, pin notes on it and approve.
 

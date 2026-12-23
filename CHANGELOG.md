@@ -21,9 +21,11 @@ can change how a command behaves.
   Technical detail moved to `docs/advanced.md`; no feature was removed. `make-video` can plan several posts at once.
 - **It adapts to the person**: each brand keeps *What they like* (voice, length, looks, how they review and post) and the next video starts from it.
 - **"Set it up for me"**: `setup` is a conversation now. It picks plugin, npm, Python, Homebrew, Docker or a clone by itself.
-- **Anonymous usage counts, on by default**: new installs, updates, the first render and videos rendered into `export/`, with a random
-  ID, the kit version, the system and which of the kit's looks, engines and formats were used. Never brands, files, text or videos.
-  Turn it off with `npx reel-studio usage off`, `REEL_STUDIO_USAGE=off` or `DO_NOT_TRACK=1`. Details: `usage/README.md`.
+- **Anonymous usage counts, on by default**: installs, updates, the first picture and video, videos rendered into `export/`, failed
+  renders and posts, with a random ID, the kit version, the system and names from fixed lists: looks, engines, formats, the kind and
+  length of the video, the kit features it uses, how many brands and videos (as a range), the network and whether it was scheduled,
+  and the kind of error. Never brands, files, text, prompts or videos. Turn it off with `npx reel-studio usage off`,
+  `REEL_STUDIO_USAGE=off` or `DO_NOT_TRACK=1`. Details: `usage/README.md`.
 - `make-video` has `motion.md` (how things move, and what looks generated) and `sound.md`.
 
 ## 0.2.8 (2026-12-13)

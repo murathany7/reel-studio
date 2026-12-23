@@ -45,7 +45,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { Worker } from "node:worker_threads";
-import { count, describe } from "./lib/usage.mjs";
+import { count, describe, errorKind, signals } from "./lib/usage.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Google Chrome: CHROME_PATH wins, else the usual install paths on macOS and Linux
@@ -431,6 +431,7 @@ const suffixed = (out, fmt) => {
 };
 
 const rendered = []; // sizes of the videos made in this run
+let seconds = 0, problem = ""; // for the usage counts
 
 async function renderOne(ses, format, output) {
   const first = await openPage(ses, input, { safe: !!opts.safe, format });
@@ -489,6 +490,7 @@ async function renderOne(ses, format, output) {
         enc.stdin.end();
         await enc.done;
         rendered.push(`${meta.width}x${meta.height}`);
+        seconds = meta.duration;
         const mb = motionBlur(meta);
         const blurNote = mb.samples > 1 ? `, motion blur ${mb.samples}×${mb.shutter}` : "";
         console.log(`\r${output}  (${meta.width}x${meta.height}, ${meta.fps} fps, ${n} frames, ${meta.duration}s, ${N} worker${N > 1 ? "s" : ""}${blurNote}) in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
@@ -507,14 +509,17 @@ async function renderOne(ses, format, output) {
     } else {
       throw new Error("unknown mode " + mode);
     }
-    if (errors().length) { console.error("Page errors:\n  " + [...new Set(errors())].join("\n  ")); process.exitCode = 1; }
+    if (errors().length) { console.error("Page errors:\n  " + [...new Set(errors())].join("\n  ")); process.exitCode = 1; problem ||= errors().join("\n"); }
   } finally {
     await Promise.all(pages.map((p) => p.close()));
   }
 }
 
 const { mode, input, output, opts } = args(process.argv.slice(2));
-const ses = await session(opts.capture || process.env.REEL_CAPTURE || "screenshot");
+const ses = await session(opts.capture || process.env.REEL_CAPTURE || "screenshot").catch((e) => {
+  count("failed", { signals: [errorKind(String(e.message || e), CHROME)] });
+  throw e;
+});
 try {
   if (opts.formats) {
     let list = String(opts.formats).split(",");
@@ -530,13 +535,21 @@ try {
 } catch (e) {
   console.error(String(e.message || e));
   process.exitCode = 1;
+  problem = String(e.message || e);
 } finally {
   await ses.close();
 }
 
-// Anonymous usage counts (lib/usage.mjs; `reel-studio usage off`): the first render, and videos rendered into export/
-if (rendered.length && !process.exitCode && !path.resolve(input).startsWith(path.join(ROOT, "examples") + path.sep)) {
-  const details = describe(await readFile(input, "utf8").catch(() => ""), rendered);
-  count("first_render", details);
-  if (path.resolve(output).split(path.sep).includes("export")) count("export", details);
+// Anonymous usage counts (lib/usage.mjs; `reel-studio usage off`): the first picture, the first render, videos rendered
+// into export/, and the kind of problem when a render fails. The examples only count when they fail.
+const making = ["video", "still", "stills"].includes(mode);
+if (making && problem) count("failed", { signals: [errorKind(problem, CHROME)] });
+else if (making && !process.exitCode && !path.resolve(input).startsWith(path.join(ROOT, "examples") + path.sep)) {
+  const html = await readFile(input, "utf8").catch(() => "");
+  const details = { ...describe(html, rendered), signals: signals({ root: ROOT, input, html, seconds, audio: !!opts.audio }) };
+  if (!rendered.length) count("first_still", details);
+  else {
+    count("first_render", details);
+    if (path.resolve(output).split(path.sep).includes("export")) count("export", details);
+  }
 }

@@ -60,11 +60,8 @@ Every way copies the same kit into the folder, keeps their files and prints whic
    - Gave a website: "All set. I had a look at your site: …" (`new-brand`)
    - Wanted a reel: "Ready. Here's my idea for the opening: …" (`make-video`)
 
-   End that message with one plain line, once: "It counts installs and finished videos anonymously, never your content. Say the word and
-   I'll turn it off." If they do: `node core/lib/usage.mjs off`.
-
-   If this was the first install, add one line: "It counts installs and finished videos anonymously, never your content. Want that off?" Yes →
-   `node core/lib/usage.mjs off`.
+   End that message with one plain line, once: "It counts how it's used, anonymously (installs, the kind of videos, posting,
+   errors), never your content. Say the word and I'll turn it off." If they do: `node core/lib/usage.mjs off`.
 
 **Things to leave out of setup** unless they ask: voices (offer when a video needs one: `pip install kokoro-onnx
 soundfile`), Blender, the review page, and connecting social accounts. Accounts are optional and come up once, after

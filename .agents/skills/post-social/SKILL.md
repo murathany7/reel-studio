@@ -39,6 +39,8 @@ Mention Buffer only if they ask for something the ways above can't do, or alread
 5. After a clear yes, press it. Wait for the site to confirm, then give the link. If the page is unclear, look at the
    profile before trying again: never press twice blind.
 6. Several networks: one at a time, one yes can cover all if they saw them all.
+7. For the anonymous usage counts, once per network that went out: `node core/lib/usage.mjs --posted <network> <now|queue|draft|scheduled>
+   browser` (`connector` when a posting connector did it). It sends nothing else, and nothing at all when they turned counts off.
 
 Stuck on a file picker or a changed page? Don't fight it: go to way 4 for that network.
 

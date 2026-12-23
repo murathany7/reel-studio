@@ -5,10 +5,13 @@ The memory of this repo. Read it first, update it last.
 ## Now
 
 - 2026-12-24: **Anonymous usage counts, on by default** (0.3.0; the person's call: "on by default since its early
-  stage", to be revisited once it gains traction). Client `core/lib/usage.mjs` (init, update, first_render, export), server `usage/`
+  stage", to be revisited once it gains traction). Client `core/lib/usage.mjs`, server `usage/`
   (Python standard library + SQLite, no IPs), its own service on the maintainer's server, separate from every other app there.
   **Live since 2026-12-24** at `https://reelstudio.murathanyildirim.com` (HTTPS renews itself). Test events were removed, so it starts at 0.
-  Real counts start with the next release. Report: `usage/README.md`, or `check-metrics`.
+  Real counts start with 0.3.0. **Usage signals added the same day** ("dont ask any extra info, just understand from their usage"):
+  kind and length of video, features used, brands and videos as ranges, posting and scheduling, error kind; fixed names only, no
+  survey, never content. The first 0.3.0 release run was cancelled before publishing so these could go in. The server must know
+  a new field or event before a kit that sends it is released (it refuses unknown ones). Report: `usage/README.md`, or `check-metrics`.
 - 2026-12-24: **Optional posting and a "set it up for me" setup** (0.3.0). `social/`: Buffer (one sign-in through its
   MCP server, no key: asked for on 2026-12-24, "at most the ai should ask for sign in"; 10 networks) was the default at first because direct APIs need a developer app and often a review; direct connectors for Instagram, Facebook,
   TikTok (inbox only: unaudited apps can't post publicly), YouTube, LinkedIn (own profile), X. Threads has no direct one: it only takes a

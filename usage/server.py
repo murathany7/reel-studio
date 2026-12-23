@@ -2,7 +2,7 @@
 """Reel Studio's usage counter: receives the kit's anonymous counts and prints a report. Standard library only.
 
   python3 server.py serve [--port 8771]    POST /v1/event, GET /healthz, on 127.0.0.1 (nginx in front)
-  python3 server.py report [--days 30]     installs, active installs, finished videos, looks, engines
+  python3 server.py report [--days 30]     installs, how far people get, what they make, posting, errors
   python3 server.py report --json
 
 The database is $USAGE_DB (default ./usage.db). IP addresses and user agents are never read or stored.
@@ -19,12 +19,14 @@ from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DB = os.environ.get("USAGE_DB", "usage.db")
-EVENTS = ("init", "update", "first_render", "export")
+EVENTS = ("init", "update", "first_still", "first_render", "export", "failed", "posted")
 SYSTEMS = ("darwin", "linux", "docker", "win32", "freebsd", "openbsd", "android", "sunos", "aix")
 UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 VERSION = re.compile(r"\d{1,3}\.\d{1,3}\.\d{1,3}")
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,23}")
-LISTS = ("looks", "engines", "formats")
+LISTS = ("looks", "engines", "formats", "signals")
+STEPS = {"started": "init", "made a picture": "first_still", "rendered a video": "first_render", "finished a video": "export", "posted": "posted"}
+AUTOMATE = {"when-scheduled", "when-queue", "brands-2-3", "brands-4-plus", "videos-6-20", "videos-21-plus"}
 MAX_BODY = 2048
 MAX_PER_INSTALL_DAY = 100
 MAX_PER_DAY = int(os.environ.get("USAGE_MAX_PER_DAY", 20000))  # someone flooding it can't fill the disk
@@ -34,7 +36,7 @@ DAY = 86400
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
   ts INTEGER NOT NULL, install TEXT NOT NULL, event TEXT NOT NULL, version TEXT NOT NULL, os TEXT NOT NULL,
-  looks TEXT NOT NULL, engines TEXT NOT NULL, formats TEXT NOT NULL);
+  looks TEXT NOT NULL, engines TEXT NOT NULL, formats TEXT NOT NULL, signals TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS events_ts ON events (ts);
 CREATE INDEX IF NOT EXISTS events_install ON events (install, ts);
 """
@@ -42,6 +44,8 @@ CREATE INDEX IF NOT EXISTS events_install ON events (install, ts);
 
 def clean(data):
     """The row to store, or None when the message isn't exactly what the kit sends."""
+    if isinstance(data, dict):
+        data = {"signals": [], **data}  # kits from before signals
     if not isinstance(data, dict) or set(data) != {"install", "event", "version", "os", *LISTS}:
         return None
     if not all(isinstance(data[k], str) for k in ("install", "event", "version", "os")):
@@ -51,7 +55,7 @@ def clean(data):
         return None
     for k in LISTS:
         v = data[k]
-        if not isinstance(v, list) or len(v) > 12 or not all(isinstance(x, str) and NAME.fullmatch(x) for x in v):
+        if not isinstance(v, list) or len(v) > 16 or not all(isinstance(x, str) and NAME.fullmatch(x) for x in v):
             return None
     return [data["install"], data["event"], data["version"], data["os"], *(",".join(sorted(set(data[k]))) for k in LISTS)]
 
@@ -60,6 +64,8 @@ class Store:
     def __init__(self, path):
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.executescript(SCHEMA)
+        if "signals" not in [c[1] for c in self.db.execute("PRAGMA table_info(events)")]:
+            self.db.execute("ALTER TABLE events ADD COLUMN signals TEXT NOT NULL DEFAULT ''")
         self.lock = threading.Lock()
         self.pruned = 0
 
@@ -74,7 +80,7 @@ class Store:
                 return
             if one("SELECT count(*) FROM events WHERE install = ? AND ts > ?", row[0], now - DAY) >= MAX_PER_INSTALL_DAY:
                 return
-            self.db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?,?)", (now, *row))
+            self.db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?)", (now, *row))
 
 
 def handler(store):
@@ -133,10 +139,26 @@ def report(path, days, now=None):
         "exports": one("SELECT count(*) FROM events WHERE event = 'export' AND ts > ?", since),
     }
     # Per install, so one busy person doesn't look like a trend
-    for col in LISTS:
+    for col in LISTS[:3]:
         rows = db.execute(f"SELECT DISTINCT install, {col} FROM events WHERE event = 'export' AND ts > ?", (since,))
         pairs = {(i, name) for i, names in rows for name in names.split(",") if name}
         out[col] = dict(Counter(name for _, name in pairs).most_common())
+    out["steps"] = {k: one("SELECT count(DISTINCT install) FROM events WHERE event = ?", e) for k, e in STEPS.items()}
+    # type-reel → {"type": {"reel": installs}}. How many brands and videos: only the latest answer of each install
+    seen, latest = set(), {}
+    for i, names in db.execute("SELECT install, signals FROM events WHERE ts > ? AND signals != '' ORDER BY ts, rowid", (since,)):
+        for s in names.split(","):
+            group = s.split("-")[0]
+            if group in ("brands", "videos"):
+                latest[i, group] = s
+            else:
+                seen.add((i, s))
+    seen |= {(i, s) for (i, _), s in latest.items()}
+    out["signals"] = {}
+    for s, n in Counter(s for _, s in seen).most_common():
+        group, _, name = s.partition("-")
+        out["signals"].setdefault(group, {})[name] = n
+    out["automation"] = len({i for i, s in seen if s in AUTOMATE})
     for col in ("version", "os"):  # the latest one each active install reported (SQLite: bare column of max())
         rows = db.execute(f"SELECT {col}, max(ts) FROM events WHERE ts > ? GROUP BY install", (since,))
         out[col] = dict(Counter(r[0] for r in rows).most_common())
@@ -150,6 +172,13 @@ def show(r):
     print(f"  finished on 2+ days          {r['finished_on_2_or_more_days']}")
     print(f"\nLast {d} days\n  new installs                 {r['installs_new']}\n  active installs              {r['installs_active']}")
     print(f"  final renders                {r['exports']}")
+    print(f"  signs of wanting automation  {r['automation']}  (schedules posts, several brands, or 6+ videos)")
+    print("\nHow far they get (all time, installs)\n  " + " > ".join(f"{k} {n}" for k, n in r["steps"].items()))
+    print(f"\nWhat they make and do (last {d} days, installs)")
+    for k, label in (("type", "kind"), ("length", "length in seconds"), ("has", "uses"), ("brands", "brands"), ("videos", "videos in the project"),
+                     ("net", "posted to"), ("when", "posted when"), ("how", "posted with"), ("error", "problems")):
+        print(f"  {label:<28} " + (", ".join(f"{n} {c}" for n, c in r["signals"].get(k, {}).items()) or "none"))
+    print()
     for k in ("looks", "engines", "formats", "version", "os"):
         print(f"  {k:<28} " + (", ".join(f"{n} {c}" for n, c in r[k].items()) or "none") + ("" if k in ("version", "os") else "  (installs)"))
 
