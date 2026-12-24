@@ -1,11 +1,11 @@
 ---
 name: new-brand
-description: Set up a new brand (product, app, side project) in brands/<slug>/ so videos can be made for it - facts and their sources, look (colours, fonts, logo, mascot), voice, compliance and default engines. Done as a short conversation with the person, reading their website and files first. Use before the first video for a brand, or when asked to add a brand.
+description: Set up a new brand (product, app, side project, or a channel, page, podcast, creator or idea with no product) in brands/<slug>/ so videos can be made for it - facts and their sources, look (colours, fonts, logo, mascot), voice, compliance and default engines. Done as a short conversation with the person, reading their website and files first. Use before the first video for a brand, or when asked to add a brand or start a channel or page.
 ---
 
 # Adding a brand
 
-The person is usually a marketer or founder. Treat this as getting to know their product, not filling in a form.
+The person is usually a marketer, a founder or someone with an idea and no product (then: *No product*, below). Treat this as getting to know their product, not filling in a form.
 Plain words, 2–3 questions per message, no file paths or jargon (see `make-video`, *How to talk*).
 
 ## The conversation
@@ -24,6 +24,27 @@ Plain words, 2–3 questions per message, no file paths or jargon (see `make-vid
    - A few accounts or ads they love, and ones they don't want to look like.
 4. **Show the brand in 2–3 different looks** (each look's starter with their colours, fonts and a real line) and ask
    which feel like them and which don't. Their answer fills the *Look range*.
+
+## No product: a channel, a page, a person, an idea
+
+"I want to start an AI YouTube channel", "a TikTok page about history", "clips for my podcast", "maths lessons", "videos for my songs", "grow my own
+name". What they make is the brand. One video for fun or for a friend needs none of this: a few lines in the brand folder, then `make-video`.
+People already making things (a podcast, music, a creator's own name): read and listen to what exists first, and keep it theirs. There may be no website, logo or name yet:
+that is normal, so never ask for them as if they were missing. Offer instead, 2-3 options and your pick each time.
+
+1. **Topic and corner.** "Space" is a topic; "space disasters, told minute by minute" is something to follow. Pitch 2-3 corners and say which you'd
+   pick and why. Who watches, and what do they feel or learn?
+2. **The repeatable format.** One line that fits every episode ("one object, one mystery, one answer"), its length, and where it goes. Start
+   with short vertical ones: quick to make, quick to learn from. Suggest five first episodes, each different.
+3. **Name, look, narrator.** Name ideas (tell them to check that the handle is free), 2-3 style frames with a real first line, and who talks: their
+   voice, an AI voice or a character. No face or camera is fine; a recurring character helps people remember it.
+4. **Their goal, honestly.** If they want to earn from it, say it once, kindly: nobody can promise views or income. Platforms limit reach or
+   earnings for mass-produced, repetitive videos and want realistic AI-made footage and voices disclosed. Check the platform's current rules before advising. What helps is an own
+   angle, true facts and episodes that differ.
+
+In the brand folder: *Product* is the channel, page or idea in one line; *Positioning* is its corner; the format and the episode list go under *Who it is*. *Fact
+sources* are the kinds of source it trusts, and each episode's README lists its own. *Compliance*: no clips, music, characters or voices that belong to
+others, no real person's cloned voice or face, and nothing invented presented as true.
 
 ## Writing it down (quiet work)
 

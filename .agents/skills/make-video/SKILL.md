@@ -1,6 +1,6 @@
 ---
 name: make-video
-description: Make a marketing video, reel, ad, post or carousel for any brand in brands/. Starts as a conversation with the person (who it's for, the idea, voice, face, look), checks the idea against what makes reels work (hook in the first second, a voice, a face, the real product, a change every second, worth sending), then storyboard, approval, production, frame-by-frame QA and delivery. Use for any "make a reel / ad / post / video for <brand>" request.
+description: Make a marketing video, reel, ad, post or carousel for any brand in brands/. Starts as a conversation with the person (who it's for, the idea, voice, face, look), checks the idea against what makes reels work (hook in the first second, a voice, a face, the real product, a change every second, worth sending), then storyboard, approval, production, frame-by-frame QA and delivery. Use for any "make a reel / ad / post / video for <brand>" request, and for videos with no product: a channel or page, lessons, a podcast, music, a creator, an idea.
 ---
 
 # Making a marketing video
@@ -35,6 +35,20 @@ to them: curious, quick, opinionated, plain-spoken.
 2. Show the storyboards together, a few plain lines each. One yes can cover all of them; one they skip or question isn't approved.
 3. Make them one after another and send each when it's ready. The checks in this skill apply to every one.
 4. If they want them posted, show all the posts with their days in one preview (`post-social`). One yes can cover what they saw.
+
+## A video with no product (a channel, a page, lessons, a podcast, music, an idea)
+
+Same steps, with these differences. New here → `new-brand`, *No product*, first.
+
+- "What is this one for?" becomes "What will they know or feel at the end?" The hook is the question or the surprise, not an offer.
+- *The real product* (rule 4 below) becomes **the real subject**: the actual map, place, object or number, drawn or modelled true to its
+  source. Footage and images only with a licence that allows it, noted in the README.
+- Look up the facts, two sources for anything surprising, and list them in the episode's README. Unsure → leave it out or say it is disputed.
+- For a series, keep its format, narrator and look recognisable; change the subject, opening and structure. Never the same script with new nouns.
+- Horizontal 16:9 for a normal YouTube video, 9:16 for Shorts. Heavy 3D can take ten minutes to render per minute of video or more: say so before a long one,
+  and offer a Short first.
+- A podcast or song: their own recording is the voice; cut and caption it, don't replace it.
+- With the video, give a title, a description with the sources, and whether the platform's AI label applies when they upload.
 
 ## 1. The conversation (before anything is made)
 

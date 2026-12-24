@@ -1,4 +1,4 @@
-"""Reel Studio: say what you want to promote, get a finished reel."""
+"""Reel Studio: say what you want to make, get a finished reel."""
 
 from importlib.metadata import PackageNotFoundError, version
 

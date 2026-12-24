@@ -1,7 +1,8 @@
 <h1 align="center">🎬 Reel Studio</h1>
 
-<p align="center"><b>Say what you want to promote. Get a finished reel.</b><br>
-Reels, ads and posts for your brand, made by the AI assistant you already use. No editing, no templates.</p>
+<p align="center"><b>Say what you want to make. Get a finished reel.</b><br>
+Reels, ads and posts for your brand, channel or idea, made by the AI assistant you already use. No editing, no templates.<br>
+For something you sell, or for nothing but an idea.</p>
 
 <p align="center">
   <a href="https://github.com/murathany7/reel-studio/actions/workflows/ci.yml"><img src="https://github.com/murathany7/reel-studio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -13,7 +14,7 @@ Reels, ads and posts for your brand, made by the AI assistant you already use. N
 
 <p align="center"><img src="docs/media/bike-logger-strip.jpg" alt="Frames from a finished reel for Bike Logger"></p>
 
-For marketers, founders and creators. You talk, you approve, you post. Watch finished examples in
+For marketers, founders and creators, with a product or without one. You talk, you approve, you post. Watch finished examples in
 [Releases](https://github.com/murathany7/reel-studio/releases/latest).
 
 ## Start with one message
@@ -24,14 +25,21 @@ Open an empty folder in **Claude Code**, **Codex** or **GitHub Copilot** and sen
 Set up https://github.com/murathany7/reel-studio for me. My website is https://my-product.com
 ```
 
+No product or website? Say what you want to make instead:
+
+```text
+Set up https://github.com/murathany7/reel-studio for me. I want to make short videos about space
+```
+
 That's the whole setup. Your assistant installs what's needed, asks before adding anything to your computer, and learns your
-brand from your site.
+brand from your site, or helps you shape the idea: a name, a look, a voice and the first videos.
 
 ## Then just ask
 
 | Say | You get |
 |---|---|
 | *"Make a 15-second reel about our new feature"* | A few ideas, then a storyboard, then the finished video |
+| *"Give me five ideas for my history page"* | Five ideas that fit it, then the ones you pick, made |
 | *"Plan three posts for next week"* | Three different ideas with days, to approve in one go |
 | *"Make it punchier"* or *"change the first line"* | A new version |
 | *"Do a square one for LinkedIn too"* | The same video in another shape |
@@ -57,6 +65,16 @@ changes, and your assistant suggests ones you haven't used yet.
 where you post, and starts from there next time.
 
 It can also do captions, cuts on the beat, sound effects, voiceover, a talking mascot, 3D product shots, and footage of your real website.
+
+## No product? Just an idea is fine
+
+A faceless channel, a TikTok or Instagram theme page, lessons, clips for your podcast or music, your own name as a creator, a cause, a
+hobby, or one video for fun. You don't need a product, a camera or your own voice. Say what it's about and your assistant helps with the name, the look, a
+narrator (your voice, or an AI one) and a format you can repeat, so every video looks like yours without looking the same.
+
+It's best at Shorts, Reels and TikToks, and explainers of a minute or two. Longer videos work but take much longer to make. It looks
+up the facts and keeps the sources, and you approve each video before it's made. No tool can promise views or income, and
+platforms hold back mass-produced, repetitive videos, so it's built to make each one worth watching.
 
 ## Good to know
 
@@ -94,7 +112,7 @@ Installing or using Reel Studio for someone:
    | The user asks | Skill |
    |---|---|
    | "Set it up for me", "update it", renderer missing | `setup` |
-   | "Add my product / brand" | `new-brand` |
+   | "Add my product / brand", "start a channel or page about X" | `new-brand` |
    | "Make a reel / ad / post / video for &lt;brand&gt;" | `make-video` |
    | "Which engine for this?" | `pick-engine` |
    | 3D shot, product model | `scene-3d` |

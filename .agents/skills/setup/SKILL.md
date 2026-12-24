@@ -14,8 +14,9 @@ Take what they already said and don't ask for it again.
 
 | They say | What that changes |
 |---|---|
-| "Set it up for me" (nothing else) | Set up here, then ask what they want to promote |
+| "Set it up for me" (nothing else) | Set up here, then ask what they want to make |
 | A website, or "for my bakery" | Set up, then go straight into `new-brand` with it. No "what are we promoting?" |
+| A topic or idea, no product ("an AI YouTube channel", "a TikTok page about history", "clips for my podcast", "lessons") | Set up, then `new-brand`, *No product*. Never ask for a product or website |
 | "I just want to see if it works" | Set up, show the test picture, offer a first video. No brand questions yet |
 | "Make me a reel about X" and nothing is installed | Set up quietly on the way, then `make-video`. Setup is not a separate topic |
 | Names a tool ("with npm", "in Docker", "I cloned it") | Use exactly that way |
@@ -55,9 +56,11 @@ Every way copies the same kit into the folder, keeps their files and prints whic
    node core/render.mjs still examples/engines-demo/index.html <temp folder>/reel-studio-check.png --t 3
    ```
 3. Hand over in one short message, as a person: what they can do now and the one next thing, shaped by what they said.
-   - Said nothing yet: "All set, I can make videos here now. What are we promoting? A website link is perfect."
-     Not sure what to ask for? Give three examples in their words: a reel about one feature, a few posts for next week, an ad for an offer.
+   - Said nothing yet: "All set, I can make videos here now. What do you want to make? If it's for a product, a website link
+     is perfect. If it's a channel, a page or just an idea, tell me what it's about." Not sure? Give three examples: a reel about one feature, a few posts for
+     next week, the first videos of a new page or channel.
    - Gave a website: "All set. I had a look at your site: …" (`new-brand`)
+   - Has an idea, no product: "All set. Space is a big topic, so let's find your corner of it: …" (`new-brand`, *No product*)
    - Wanted a reel: "Ready. Here's my idea for the opening: …" (`make-video`)
 
    End that message with one plain line, once: "It counts how it's used, anonymously (installs, the kind of videos, posting,

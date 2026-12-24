@@ -1,6 +1,6 @@
 # Reel Studio
 
-> Say what you want to promote, get a finished reel. Open-source kit that lets a coding agent (Claude Code, Codex, GitHub Copilot) make marketing reels, ads and posts
+> Say what you want to make, get a finished reel. Open-source kit that lets a coding agent (Claude Code, Codex, GitHub Copilot) make marketing reels, ads and posts
 > for any brand. Compositions are plain HTML pages driven by one deterministic clock (`Studio`), rendered frame by
 > frame in headless Chrome and encoded to MP4 with ffmpeg. MIT licensed, free, no per-video fees.
 

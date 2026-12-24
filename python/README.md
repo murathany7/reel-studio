@@ -9,8 +9,8 @@
   <a href="https://github.com/murathany7/reel-studio"><img src="https://img.shields.io/badge/Claude%20Code-plugin-8b93a1" alt="Claude Code plugin"></a>
 </p>
 
-<p align="center"><b>Say what you want to promote. Get a finished reel.</b><br>
-Reels, ads and posts for your brand, made by the AI assistant you already use. No editing, no templates.</p>
+<p align="center"><b>Say what you want to make. Get a finished reel.</b><br>
+Reels, ads and posts for your brand, channel or idea, made by the AI assistant you already use. No editing, no templates.</p>
 
 <p align="center"><sub><b>Bike Logger</b> robotics kit reel: 28 s, made from the product's own website.<br>
 Watch it: <a href="https://github.com/murathany7/reel-studio/releases/latest">Releases</a></sub></p>
@@ -24,6 +24,8 @@ Open an empty folder in Claude Code, Codex or GitHub Copilot and send this, with
 ```text
 Set up https://github.com/murathany7/reel-studio for me. My website is https://my-product.com
 ```
+
+No product? Say what you want to make: *"I want to make short videos about space"*.
 
 Or install it yourself: `pipx install reel-studio && reel-studio init` (without installing: `uvx reel-studio init`). It needs **Node 18+,
 Google Chrome and ffmpeg**.

@@ -62,7 +62,7 @@ if (cmd === "social") {
   process.exit(spawnSync(process.execPath, [cli, ...rest], { stdio: "inherit" }).status ?? 1);
 }
 
-console.log(`Reel Studio: say what you want to promote, get a finished reel. Made by your AI assistant (Claude Code, Codex, Copilot).
+console.log(`Reel Studio: say what you want to make, get a finished reel. Made by your AI assistant (Claude Code, Codex, Copilot).
 
   npx reel-studio init [dir]           copy the kit and skills into dir (default: here) and install it
   npx reel-studio init [dir] --update  refresh core/, engines/, looks/, scripts/, desk/, social/ and skills from this version
