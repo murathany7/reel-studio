@@ -9,7 +9,7 @@ per brand, one folder per production.
 | Question | Skill / file |
 |---|---|
 | Making a video, reel, ad or post | `make-video` skill, then the brand folder |
-| A new brand | `new-brand` skill |
+| A new brand, or a channel, page or idea without a product | `new-brand` skill |
 | The look (art direction) of a piece | `looks/README.md`, `node scripts/looks.mjs <brand>` |
 | Which engine for a look | `pick-engine` skill and `engines/README.md` |
 | 3D (Three.js, Blender) | `scene-3d` skill |

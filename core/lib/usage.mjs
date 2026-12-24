@@ -15,7 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const VERSION = "0.3.0"; // set by packaging/bump.sh
+export const VERSION = "0.3.1"; // set by packaging/bump.sh
 const URL_ = process.env.REEL_STUDIO_USAGE_URL || "https://reelstudio.murathanyildirim.com/v1/event";
 const SELF = fileURLToPath(import.meta.url);
 

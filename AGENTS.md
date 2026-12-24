@@ -16,7 +16,7 @@ renderer, several engines plugged into one clock, one folder per brand, one fold
 | 3D (Three.js, Blender) | `.agents/skills/scene-3d` |
 | A cartoon character or mascot | `.agents/skills/character-2d` |
 | Recording a brand's live website | `.agents/skills/capture-site` |
-| A new brand | `.agents/skills/new-brand` |
+| A new brand, or a channel, page or idea without a product | `.agents/skills/new-brand` |
 | Setting up, updating or repairing the kit for someone | `.agents/skills/setup` |
 | *Optional:* posting or scheduling a finished video, with the accounts the person already has | `.agents/skills/post-social`, `social/README.md` |
 | *Optional:* the person reviews in the desk (frame notes, approvals) | `.agents/skills/review-desk`, `desk/README.md` |

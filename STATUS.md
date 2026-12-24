@@ -4,6 +4,9 @@ The memory of this repo. Read it first, update it last.
 
 ## Now
 
+- 2026-12-24: **People without a product** (0.3.1; the person's call: "it doesnt even have to be a product", YouTube is only one
+  example). *No product* in `new-brand`, *A video with no product* in `make-video`, wording in README, site and descriptions. Not tried yet in a
+  real conversation. After every release: update the Homebrew tap by hand (`HOMEBREW_TAP_TOKEN` isn't set, so that job only warns).
 - 2026-12-24: **Anonymous usage counts, on by default** (0.3.0; the person's call: "on by default since its early
   stage", to be revisited once it gains traction). Client `core/lib/usage.mjs`, server `usage/`
   (Python standard library + SQLite, no IPs), its own service on the maintainer's server, separate from every other app there.

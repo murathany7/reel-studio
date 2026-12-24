@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| Product | (one line: what it is, for whom) |
+| Product | (one line: what it is, for whom; with no product: the topic, the corner and the repeatable format) |
 | Website / store links | |
 | Audience | (who watches; what they care about; where they scroll) |
 | Positioning | (the one thing it does better) |

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "reel-studio"
-version = "0.3.0"  # set from ../package.json by packaging/build-python.sh
-description = "Say what you want to promote, get a finished reel. Marketing videos made by your AI assistant. Free and open source."
+version = "0.3.1"  # set from ../package.json by packaging/build-python.sh
+description = "Say what you want to make, get a finished reel. Marketing videos made by your AI assistant. Free and open source."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"

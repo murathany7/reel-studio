@@ -10,7 +10,7 @@ from . import __version__
 
 KIT = Path(__file__).resolve().parent / "kit"
 
-USAGE = f"""Reel Studio {__version__}: say what you want to promote, get a finished reel. Made by your AI assistant (Claude Code, Codex, Copilot).
+USAGE = f"""Reel Studio {__version__}: say what you want to make, get a finished reel. Made by your AI assistant (Claude Code, Codex, Copilot).
 
   reel-studio init [dir]           copy the kit and skills into dir (default: here) and install it
   reel-studio init [dir] --update  refresh core/, engines/, looks/, scripts/, social/ and skills from this version

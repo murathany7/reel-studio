@@ -4,6 +4,13 @@ What changed in each release of the `reel-studio` package (npm, PyPI, Homebrew, 
 all share one version). Newest first. Versions follow [semver](https://semver.org); while it is 0.x, a minor bump
 can change how a command behaves.
 
+## 0.3.1 (2026-12-24)
+
+- **For people without a product too**: a faceless channel, a theme page, lessons, podcast or music clips, a creator's own name, or one
+  video for fun. `setup` no longer assumes a website, `new-brand` helps find the angle, the repeatable format, name, look, narrator and first
+  ideas, and `make-video` covers facts and sources, series that don't repeat themselves, and AI labels.
+- README, website and package descriptions say so.
+
 ## 0.3.0 (2026-12-24)
 
 - **Sound effects**: `scripts/sfx.mjs` finds free CC0 sounds (Openverse), records source and licence, and finds where
